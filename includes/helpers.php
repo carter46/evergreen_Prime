@@ -102,6 +102,96 @@ function get_youtube_embed_url(?string $url): ?string {
 }
 
 /**
+ * Resolve an uploaded/site image path, falling back when the custom value is empty or missing.
+ */
+function resolve_site_image_url(?string $custom, string $fallback): string {
+    $custom = trim((string) $custom);
+    if ($custom === '') {
+        return $fallback;
+    }
+    if (preg_match('#^https?://#i', $custom)) {
+        return $custom;
+    }
+    if (preg_match('#^/uploads/[A-Za-z0-9._/-]+$#', $custom) && !str_contains($custom, '..')) {
+        $localPath = dirname(__DIR__) . $custom;
+        if (is_file($localPath)) {
+            return $custom;
+        }
+    }
+    return $fallback;
+}
+
+/**
+ * Default homepage timeline copy and images.
+ *
+ * @return array<int, array{title:string, image:string, alt:string}>
+ */
+function homepage_timeline_defaults(): array {
+    $image = static function (string $filename, ?string $fallback = null): string {
+        $dir = dirname(__DIR__) . '/uploads/images/';
+        if (is_file($dir . $filename)) {
+            return '/uploads/images/' . $filename;
+        }
+        if ($fallback !== null && is_file($dir . $fallback)) {
+            return '/uploads/images/' . $fallback;
+        }
+        if (is_file($dir . 'markets/placeholder.svg')) {
+            return '/uploads/images/markets/placeholder.svg';
+        }
+        return '/uploads/images/' . $filename;
+    };
+    return [
+        1 => [
+            'title' => 'Invest smart from the start with a brokerage account',
+            'image' => $image('smart_2.jpg'),
+            'alt' => 'Invest smart with a brokerage account',
+        ],
+        2 => [
+            'title' => 'Plan for the possibilities ahead with a Roth IRA',
+            'image' => $image('happy-couple-with-two-children.jpg'),
+            'alt' => 'Plan for retirement with a Roth IRA',
+        ],
+        3 => [
+            'title' => 'Save, earn, and invest for health care with an HSA',
+            'image' => $image('health1.jpg'),
+            'alt' => 'Save for health care with an HSA',
+        ],
+        4 => [
+            'title' => 'Save for the next generation\'s education with a 529 account',
+            'image' => $image('edication1.jpg'),
+            'alt' => 'Save for education with a 529 account',
+        ],
+    ];
+}
+
+/**
+ * Homepage timeline sections with admin overrides.
+ *
+ * @return array<int, array{title:string, image:string, alt:string}>
+ */
+function get_homepage_timeline_items(): array {
+    $items = [];
+    foreach (homepage_timeline_defaults() as $i => $defaults) {
+        $title = trim((string) (get_site_setting('homepage_timeline_' . $i . '_title', '') ?? ''));
+        $image = trim((string) (get_site_setting('homepage_timeline_' . $i . '_image', '') ?? ''));
+        $items[$i] = [
+            'title' => $title !== '' ? $title : $defaults['title'],
+            'image' => resolve_site_image_url($image, $defaults['image']),
+            'alt' => $title !== '' ? $title : $defaults['alt'],
+        ];
+    }
+    return $items;
+}
+
+function investing_hero_default_image(): string {
+    return '/uploads/images/external/ext_b68a9e1a7873.jpg';
+}
+
+function get_investing_hero_image(): string {
+    return resolve_site_image_url(get_site_setting('investing_hero_image', ''), investing_hero_default_image());
+}
+
+/**
  * Format a USD/money amount for display:
  * - Adds thousands separators (e.g. 1126.71 → "1,126.71")
  * - Avoids unnecessary trailing zeros (100 → "100", 100.19 → "100.19")

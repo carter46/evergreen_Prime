@@ -63,6 +63,15 @@ $allowedKeys = [
     'about_founder_title',
     'about_founder_quote',
     'about_founder_image',
+    'homepage_timeline_1_title',
+    'homepage_timeline_1_image',
+    'homepage_timeline_2_title',
+    'homepage_timeline_2_image',
+    'homepage_timeline_3_title',
+    'homepage_timeline_3_image',
+    'homepage_timeline_4_title',
+    'homepage_timeline_4_image',
+    'investing_hero_image',
 ];
 $sensitiveKeys = ['mail_smtp_password', 'mail_imap_password'];
 
@@ -122,6 +131,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         'about_founder_title' => 'Founder & CEO',
         'about_founder_quote' => 'In a world of noise, we provide the clarity of computation. Our goal is to build a bridge to the future of finance, where every investor has institutional-grade weaponry in their arsenal.',
         'about_founder_image' => '',
+        'homepage_timeline_1_title' => '',
+        'homepage_timeline_1_image' => '',
+        'homepage_timeline_2_title' => '',
+        'homepage_timeline_2_image' => '',
+        'homepage_timeline_3_title' => '',
+        'homepage_timeline_3_image' => '',
+        'homepage_timeline_4_title' => '',
+        'homepage_timeline_4_image' => '',
+        'investing_hero_image' => '',
         // write-only flags
         'mail_smtp_password_set' => '0',
         'mail_imap_password_set' => '0',
@@ -188,6 +206,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pct = (float) $v;
             $pct = max(0, min(100, $pct));
             $v = (string) round($pct, 2);
+        }
+        if (preg_match('/^homepage_timeline_[1-4]_title$/', $k)) {
+            $v = function_exists('mb_substr') ? mb_substr($v, 0, 180) : substr($v, 0, 180);
+        }
+        if (preg_match('/^(homepage_timeline_[1-4]_image|investing_hero_image)$/', $k) && $v !== '') {
+            $okHttp = (bool) preg_match('#^https?://#i', $v);
+            $okLocal = (bool) preg_match('#^/uploads/[A-Za-z0-9._/-]+$#', $v) && !str_contains($v, '..');
+            if (!$okHttp && !$okLocal) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'Invalid image path']);
+                exit;
+            }
         }
         $updates[$k] = $v;
     }

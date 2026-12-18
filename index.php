@@ -44,12 +44,7 @@ for ($hi = 1; $hi <= 3; $hi++) {
 }
 $homepageYoutubeEnabled = get_site_setting('homepage_youtube_enabled', '0') === '1';
 $homepageYoutubeEmbed = $homepageYoutubeEnabled ? get_youtube_embed_url(get_site_setting('homepage_youtube_url', '')) : null;
-$accountTimelineImages = [
-    'brokerage' => $homeImage('smart_2.jpg'),
-    'retirement' => $homeImage('happy-couple-with-two-children.jpg'),
-    'health' => $homeImage('health1.jpg'),
-    'education' => $homeImage('edication1.jpg'),
-];
+$timelineItems = get_homepage_timeline_items();
 $partnerSectionImage = $homeImage('find_partner1.jpg');
 $expertiseImages = [
     $homeImage('save_healthw.jpg'),
@@ -187,7 +182,7 @@ $whyChooseImage = $homeImage('abou_us.jpg');
 <div class="account-timeline__content order-2 lg:order-1 lg:pr-10">
 <div class="account-timeline__heading">
 <p class="text-fidelityGreen font-bold text-sm mb-3">Start investing</p>
-<h2 class="text-3xl lg:text-4xl mb-8 leading-tight lg:mb-8">Invest smart from the start with a brokerage account</h2>
+<h2 class="text-3xl lg:text-4xl mb-8 leading-tight lg:mb-8"><?php echo htmlspecialchars($timelineItems[1]['title']); ?></h2>
 </div>
 <div class="space-y-6 mb-10">
 <div>
@@ -210,7 +205,7 @@ $whyChooseImage = $homeImage('abou_us.jpg');
 </div>
 <div class="account-timeline__media order-1 lg:order-2 mb-8 lg:mb-0 lg:pl-10">
 <div class="bg-fidelityLightGreen rounded-3xl p-6">
-<img alt="Invest smart with a brokerage account" class="rounded-2xl shadow-2xl w-full h-auto object-cover" src="<?php echo htmlspecialchars($accountTimelineImages['brokerage']); ?>">
+<img alt="<?php echo htmlspecialchars($timelineItems[1]['alt']); ?>" class="rounded-2xl shadow-2xl w-full h-auto object-cover" src="<?php echo htmlspecialchars($timelineItems[1]['image']); ?>">
 </div>
 </div>
 </div>
@@ -222,13 +217,13 @@ $whyChooseImage = $homeImage('abou_us.jpg');
 <div class="flex flex-col lg:grid lg:grid-cols-2 lg:gap-16 items-center">
 <div class="account-timeline__media order-1 lg:order-1 mb-8 lg:mb-0 lg:pr-10">
 <div class="bg-fidelityLightGreen rounded-3xl p-6">
-<img alt="Plan for retirement with a Roth IRA" class="rounded-2xl shadow-2xl w-full h-auto object-cover" src="<?php echo htmlspecialchars($accountTimelineImages['retirement']); ?>">
+<img alt="<?php echo htmlspecialchars($timelineItems[2]['alt']); ?>" class="rounded-2xl shadow-2xl w-full h-auto object-cover" src="<?php echo htmlspecialchars($timelineItems[2]['image']); ?>">
 </div>
 </div>
 <div class="account-timeline__content order-2 lg:order-2 lg:pl-10">
 <div class="account-timeline__heading">
 <p class="text-fidelityGreen font-bold text-sm mb-3">Save for retirement</p>
-<h2 class="text-3xl lg:text-4xl mb-8 leading-tight">Plan for the possibilities ahead with a Roth IRA</h2>
+<h2 class="text-3xl lg:text-4xl mb-8 leading-tight"><?php echo htmlspecialchars($timelineItems[2]['title']); ?></h2>
 </div>
 <div class="space-y-6 mb-10">
 <div>
@@ -259,7 +254,7 @@ $whyChooseImage = $homeImage('abou_us.jpg');
 <div class="account-timeline__content order-2 lg:order-1 lg:pr-10">
 <div class="account-timeline__heading">
 <p class="text-fidelityGreen font-bold text-sm mb-3">Save for health care</p>
-<h2 class="text-3xl lg:text-4xl mb-8 leading-tight">Save, earn, and invest for health care with an HSA</h2>
+<h2 class="text-3xl lg:text-4xl mb-8 leading-tight"><?php echo htmlspecialchars($timelineItems[3]['title']); ?></h2>
 </div>
 <div class="space-y-6 mb-10">
 <div>
@@ -282,7 +277,7 @@ $whyChooseImage = $homeImage('abou_us.jpg');
 </div>
 <div class="account-timeline__media order-1 lg:order-2 mb-8 lg:mb-0 lg:pl-10">
 <div class="bg-fidelityLightGreen rounded-3xl p-6">
-<img alt="Save for health care with an HSA" class="rounded-2xl shadow-2xl w-full h-auto object-cover" src="<?php echo htmlspecialchars($accountTimelineImages['health']); ?>">
+<img alt="<?php echo htmlspecialchars($timelineItems[3]['alt']); ?>" class="rounded-2xl shadow-2xl w-full h-auto object-cover" src="<?php echo htmlspecialchars($timelineItems[3]['image']); ?>">
 </div>
 </div>
 </div>
@@ -294,13 +289,13 @@ $whyChooseImage = $homeImage('abou_us.jpg');
 <div class="flex flex-col lg:grid lg:grid-cols-2 lg:gap-16 items-center">
 <div class="account-timeline__media order-1 lg:order-1 mb-8 lg:mb-0 lg:pr-10">
 <div class="bg-fidelityLightGreen rounded-3xl p-6">
-<img alt="Save for education with a 529 account" class="rounded-2xl shadow-2xl w-full h-auto object-cover" src="<?php echo htmlspecialchars($accountTimelineImages['education']); ?>">
+<img alt="<?php echo htmlspecialchars($timelineItems[4]['alt']); ?>" class="rounded-2xl shadow-2xl w-full h-auto object-cover" src="<?php echo htmlspecialchars($timelineItems[4]['image']); ?>">
 </div>
 </div>
 <div class="account-timeline__content order-2 lg:order-2 lg:pl-10">
 <div class="account-timeline__heading">
 <p class="text-fidelityGreen font-bold text-sm mb-3">Invest for a child</p>
-<h2 class="text-3xl lg:text-4xl mb-8 leading-tight">Save for the next generation's education with a 529 account</h2>
+<h2 class="text-3xl lg:text-4xl mb-8 leading-tight"><?php echo htmlspecialchars($timelineItems[4]['title']); ?></h2>
 </div>
 <div class="space-y-6 mb-10">
 <div>

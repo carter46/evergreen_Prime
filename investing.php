@@ -47,6 +47,7 @@ foreach ($planTypes as $typeKey => $typeLabel) {
 }
 $defaultPlanTab = array_key_first($activePlanTypes) ?: 'crypto';
 $showPlanTabs = count($activePlanTypes) > 1;
+$investingHeroImage = get_investing_hero_image();
 
 $marketingRiskBadge = function (?string $risk): array {
     $key = normalize_investment_risk($risk);
@@ -103,7 +104,7 @@ $marketingRiskBadge = function (?string $risk): array {
 </div>
 <div class="relative group">
 <div class="absolute -inset-4 bg-primary-container opacity-10 blur-3xl group-hover:opacity-20 transition-opacity"></div>
-<img class="relative w-full h-auto drop-shadow-2xl rounded-xl investing-hero-img" data-alt="A clean and modern high-fidelity smartphone display showcasing an advanced trading application with a bright green upward-trending line chart against a dark minimalist UI. The phone is elegantly floating in a light green studio environment with soft, professional directional lighting, creating a high-end corporate fintech aesthetic." src="/uploads/images/external/ext_b68a9e1a7873.jpg"/>
+<img class="relative w-full h-auto drop-shadow-2xl rounded-xl investing-hero-img" data-alt="A clean and modern high-fidelity smartphone display showcasing an advanced trading application with a bright green upward-trending line chart against a dark minimalist UI. The phone is elegantly floating in a light green studio environment with soft, professional directional lighting, creating a high-end corporate fintech aesthetic." src="<?php echo htmlspecialchars($investingHeroImage); ?>"/>
 </div>
 </section>
 <!-- Investment Plans -->

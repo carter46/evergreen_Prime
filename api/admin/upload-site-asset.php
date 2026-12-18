@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_FILES['file']['tmp_name']))
 }
 
 $type = trim($_POST['type'] ?? 'logo');
-$allowedTypes = ['logo', 'favicon', 'modal_image', 'header_image', 'founder_image', 'hero_slide_1', 'hero_slide_2', 'hero_slide_3'];
+$allowedTypes = ['logo', 'favicon', 'modal_image', 'header_image', 'founder_image', 'hero_slide_1', 'hero_slide_2', 'hero_slide_3', 'timeline_1', 'timeline_2', 'timeline_3', 'timeline_4', 'investing_hero'];
 if (!in_array($type, $allowedTypes, true)) {
     http_response_code(400);
     echo json_encode(['success' => false, 'error' => 'Invalid upload type']);
@@ -42,7 +42,7 @@ $baseDir = dirname(__DIR__, 2) . '/uploads/site';
 if (!is_dir($baseDir)) mkdir($baseDir, 0755, true);
 
 $ext = $allowed[$mime];
-$filename = $type . '_' . time() . '.' . $ext;
+$filename = $type . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
 if (!move_uploaded_file($file['tmp_name'], $baseDir . '/' . $filename)) {
     http_response_code(500);
     echo json_encode(['success' => false, 'error' => 'Upload failed']);
@@ -51,9 +51,10 @@ if (!move_uploaded_file($file['tmp_name'], $baseDir . '/' . $filename)) {
 
 $url = '/uploads/site/' . $filename;
 
-// Hero slides are persisted by the branding Save/Clear flow so a late upload
-// cannot overwrite a Clear that already ran.
-$heroTypes = ['hero_slide_1', 'hero_slide_2', 'hero_slide_3'];
+// Hero slides are persisted by the settings page after success so a late upload
+// cannot overwrite a Clear that already ran. Timeline and investing images are
+// written here immediately, then confirmed again by the settings page.
+$deferredTypes = ['hero_slide_1', 'hero_slide_2', 'hero_slide_3'];
 $keyMap = [
     'logo' => 'site_logo',
     'favicon' => 'site_favicon',
@@ -63,10 +64,15 @@ $keyMap = [
     'hero_slide_1' => 'homepage_hero_slide_1',
     'hero_slide_2' => 'homepage_hero_slide_2',
     'hero_slide_3' => 'homepage_hero_slide_3',
+    'timeline_1' => 'homepage_timeline_1_image',
+    'timeline_2' => 'homepage_timeline_2_image',
+    'timeline_3' => 'homepage_timeline_3_image',
+    'timeline_4' => 'homepage_timeline_4_image',
+    'investing_hero' => 'investing_hero_image',
 ];
 $key = $keyMap[$type] ?? 'site_logo';
 
-if (!in_array($type, $heroTypes, true)) {
+if (!in_array($type, $deferredTypes, true)) {
     try {
         $pdo = require dirname(__DIR__, 2) . '/includes/db.php';
         $stmt = $pdo->prepare('INSERT INTO site_settings (`key`, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value)');

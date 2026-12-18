@@ -825,3 +825,25 @@ CREATE TABLE IF NOT EXISTS admin_audit_log (
   INDEX idx_admin_audit_action (action),
   INDEX idx_admin_audit_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Homepage timeline titles/images and investing Trade smarter image.
+-- Stored as site_settings rows. Empty values keep the built-in defaults.
+-- Existing custom values are left unchanged.
+CREATE TABLE IF NOT EXISTS site_settings (
+  `key` VARCHAR(100) NOT NULL,
+  value TEXT NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO site_settings (`key`, value) VALUES
+  ('homepage_timeline_1_title', ''),
+  ('homepage_timeline_1_image', ''),
+  ('homepage_timeline_2_title', ''),
+  ('homepage_timeline_2_image', ''),
+  ('homepage_timeline_3_title', ''),
+  ('homepage_timeline_3_image', ''),
+  ('homepage_timeline_4_title', ''),
+  ('homepage_timeline_4_image', ''),
+  ('investing_hero_image', '')
+ON DUPLICATE KEY UPDATE value = value;

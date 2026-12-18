@@ -43,6 +43,15 @@ $settings = [
     'about_founder_title' => get_site_setting('about_founder_title', 'Founder & CEO'),
     'about_founder_quote' => get_site_setting('about_founder_quote', 'In a world of noise, we provide the clarity of computation. Our goal is to build a bridge to the future of finance, where every investor has institutional-grade weaponry in their arsenal.'),
     'about_founder_image' => get_site_setting('about_founder_image', ''),
+    'homepage_timeline_1_title' => get_site_setting('homepage_timeline_1_title', ''),
+    'homepage_timeline_1_image' => get_site_setting('homepage_timeline_1_image', ''),
+    'homepage_timeline_2_title' => get_site_setting('homepage_timeline_2_title', ''),
+    'homepage_timeline_2_image' => get_site_setting('homepage_timeline_2_image', ''),
+    'homepage_timeline_3_title' => get_site_setting('homepage_timeline_3_title', ''),
+    'homepage_timeline_3_image' => get_site_setting('homepage_timeline_3_image', ''),
+    'homepage_timeline_4_title' => get_site_setting('homepage_timeline_4_title', ''),
+    'homepage_timeline_4_image' => get_site_setting('homepage_timeline_4_image', ''),
+    'investing_hero_image' => get_site_setting('investing_hero_image', ''),
 ];
 $settingsTab = strtolower(trim((string) ($_GET['tab'] ?? 'admin')));
 if (!in_array($settingsTab, ['admin', 'branding', 'email'], true)) {
@@ -54,6 +63,8 @@ $heroFallbacks = [
     2 => '/uploads/images/hero_slide2.jpg',
     3 => '/uploads/images/hero_slide3.jpg',
 ];
+$timelineDefaults = homepage_timeline_defaults();
+$investingHeroFallback = investing_hero_default_image();
 $adminEmail = '';
 $adminName = '';
 if (isset($_SESSION['user_id'])) {
@@ -196,6 +207,51 @@ include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
 <input type="hidden" id="settings-hero-slide-<?php echo $si; ?>-value" value="<?php echo htmlspecialchars($slideVal); ?>"/>
 </div>
 <?php endfor; ?>
+</div>
+</section>
+
+<!-- Homepage timeline -->
+<section class="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-6">
+<h2 class="text-lg font-bold mb-1 flex items-center gap-2"><span class="material-symbols-outlined text-primary">view_timeline</span> Homepage timeline</h2>
+<p class="text-sm text-slate-500 dark:text-zinc-400 mb-4">Change the title and image for each homepage timeline section. Clear an image to restore the default.</p>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<?php for ($ti = 1; $ti <= 4; $ti++):
+  $titleKey = 'homepage_timeline_' . $ti . '_title';
+  $imageKey = 'homepage_timeline_' . $ti . '_image';
+  $titleVal = trim((string) ($settings[$titleKey] ?? ''));
+  $imageVal = trim((string) ($settings[$imageKey] ?? ''));
+  $titlePreview = $titleVal !== '' ? $titleVal : ($timelineDefaults[$ti]['title'] ?? '');
+  $imagePreview = $imageVal !== '' ? $imageVal : ($timelineDefaults[$ti]['image'] ?? '');
+?>
+<div class="rounded-lg border border-slate-200 dark:border-zinc-700 p-4">
+<label class="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-2">Timeline <?php echo $ti; ?> title</label>
+<input id="settings-timeline-<?php echo $ti; ?>-title" type="text" maxlength="180" class="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-4 py-2.5 focus:ring-primary focus:border-primary mb-3" value="<?php echo htmlspecialchars($titlePreview); ?>"/>
+<div id="settings-timeline-<?php echo $ti; ?>-preview" class="w-full aspect-video rounded-lg bg-slate-100 dark:bg-zinc-800 flex items-center justify-center overflow-hidden border border-slate-200 dark:border-zinc-700 mb-2">
+<?php if ($imagePreview): ?><img src="<?php echo htmlspecialchars($imagePreview); ?>" alt="Timeline <?php echo $ti; ?>" class="w-full h-full object-cover"/><?php else: ?><span class="material-symbols-outlined text-slate-400">image</span><?php endif; ?>
+</div>
+<input type="file" id="settings-timeline-<?php echo $ti; ?>-input" accept="image/png,image/jpeg,image/webp,image/jpg" class="text-sm w-full max-w-full mb-2" data-timeline="<?php echo $ti; ?>"/>
+<button type="button" class="text-xs font-semibold text-error hover:underline settings-timeline-clear" data-timeline="<?php echo $ti; ?>">Clear image (use default)</button>
+<input type="hidden" id="settings-timeline-<?php echo $ti; ?>-image" value="<?php echo htmlspecialchars($imageVal); ?>"/>
+</div>
+<?php endfor; ?>
+</div>
+</section>
+
+<!-- Investing page image -->
+<section class="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-6">
+<h2 class="text-lg font-bold mb-1 flex items-center gap-2"><span class="material-symbols-outlined text-primary">trending_up</span> Investing page</h2>
+<p class="text-sm text-slate-500 dark:text-zinc-400 mb-4">Change the image beside Trade smarter. Clear it to restore the default.</p>
+<?php
+  $investingImageVal = trim((string) ($settings['investing_hero_image'] ?? ''));
+  $investingImagePreview = $investingImageVal !== '' ? $investingImageVal : $investingHeroFallback;
+?>
+<div class="max-w-md">
+<div id="settings-investing-hero-preview" class="w-full aspect-video rounded-lg bg-slate-100 dark:bg-zinc-800 flex items-center justify-center overflow-hidden border border-slate-200 dark:border-zinc-700 mb-2">
+<?php if ($investingImagePreview): ?><img src="<?php echo htmlspecialchars($investingImagePreview); ?>" alt="Trade smarter" class="w-full h-full object-cover"/><?php else: ?><span class="material-symbols-outlined text-slate-400">image</span><?php endif; ?>
+</div>
+<input type="file" id="settings-investing-hero-input" accept="image/png,image/jpeg,image/webp,image/jpg" class="text-sm w-full max-w-full mb-2"/>
+<button type="button" id="settings-investing-hero-clear" class="text-xs font-semibold text-error hover:underline">Clear image (use default)</button>
+<input type="hidden" id="settings-investing-hero-image" value="<?php echo htmlspecialchars($investingImageVal); ?>"/>
 </div>
 </section>
 
@@ -531,6 +587,14 @@ Enable
     var founderTitle = (document.getElementById('settings-founder-title') || {}).value || '';
     var founderQuote = (document.getElementById('settings-founder-quote') || {}).value || '';
     var founderImage = (document.getElementById('settings-founder-image-value') || {}).value || '';
+    var timelinePayload = {};
+    [1, 2, 3, 4].forEach(function(n){
+      var title = ((document.getElementById('settings-timeline-' + n + '-title') || {}).value || '').trim();
+      if (title === (timelineTitleDefaults[n] || '')) title = '';
+      timelinePayload['homepage_timeline_' + n + '_title'] = title;
+      timelinePayload['homepage_timeline_' + n + '_image'] = (document.getElementById('settings-timeline-' + n + '-image') || {}).value || '';
+    });
+    var investingHeroImage = (document.getElementById('settings-investing-hero-image') || {}).value || '';
     var btn = this;
     btn.disabled = true;
     fetch('/api/admin/site-settings.php', {
@@ -560,7 +624,16 @@ Enable
         about_founder_name: founderName.trim(),
         about_founder_title: founderTitle.trim(),
         about_founder_quote: founderQuote.trim(),
-        about_founder_image: founderImage
+        about_founder_image: founderImage,
+        homepage_timeline_1_title: timelinePayload.homepage_timeline_1_title,
+        homepage_timeline_1_image: timelinePayload.homepage_timeline_1_image,
+        homepage_timeline_2_title: timelinePayload.homepage_timeline_2_title,
+        homepage_timeline_2_image: timelinePayload.homepage_timeline_2_image,
+        homepage_timeline_3_title: timelinePayload.homepage_timeline_3_title,
+        homepage_timeline_3_image: timelinePayload.homepage_timeline_3_image,
+        homepage_timeline_4_title: timelinePayload.homepage_timeline_4_title,
+        homepage_timeline_4_image: timelinePayload.homepage_timeline_4_image,
+        investing_hero_image: investingHeroImage
       })
     }).then(function(r){ return r.json(); }).then(function(res){
       showMsg(document.getElementById('settings-branding-msg'), res.success ? 'Branding saved. Reloading…' : (res.error || 'Failed'), res.success);
@@ -724,6 +797,130 @@ Enable
       fetch('/api/admin/site-settings.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(payload) });
     });
   });
+
+  var timelineFallbacks = <?php echo json_encode(array_map(static function ($item) { return $item['image']; }, $timelineDefaults)); ?>;
+  var timelineTitleDefaults = <?php echo json_encode(array_map(static function ($item) { return $item['title']; }, $timelineDefaults), JSON_UNESCAPED_UNICODE); ?>;
+  var timelineUploadToken = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  function saveSetting(payload){
+    return fetch('/api/admin/site-settings.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(payload) })
+      .then(function(r){ return r.json(); });
+  }
+  [1, 2, 3, 4].forEach(function(n){
+    var input = document.getElementById('settings-timeline-' + n + '-input');
+    if (!input) return;
+    input.addEventListener('change', function(){
+      var p = document.getElementById('settings-timeline-' + n + '-preview');
+      var hidden = document.getElementById('settings-timeline-' + n + '-image');
+      var token = ++timelineUploadToken[n];
+      uploadAsset('timeline_' + n, this, p).then(function(res){
+        if (!(res && res.success && res.data && res.data.url)) return;
+        var payload = {};
+        if (token !== timelineUploadToken[n]) {
+          payload['homepage_timeline_' + n + '_image'] = (hidden && hidden.value) ? hidden.value : '';
+          saveSetting(payload).catch(function(){});
+          return;
+        }
+        if (hidden) hidden.value = res.data.url;
+        setPreviewImg(p, res.data.url, true);
+        payload['homepage_timeline_' + n + '_image'] = res.data.url;
+        saveSetting(payload)
+          .then(function(saved){
+            if (token !== timelineUploadToken[n]) return;
+            if (!saved || !saved.success) {
+              showMsg(document.getElementById('settings-branding-msg'), (saved && saved.error) || 'Image uploaded, but saving it failed.', false);
+              return;
+            }
+            showMsg(document.getElementById('settings-branding-msg'), 'Timeline image saved.', true);
+          })
+          .catch(function(){
+            if (token !== timelineUploadToken[n]) return;
+            showMsg(document.getElementById('settings-branding-msg'), 'Image uploaded, but saving it failed.', false);
+          });
+      });
+    });
+  });
+  document.querySelectorAll('.settings-timeline-clear').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var n = parseInt(this.getAttribute('data-timeline'), 10);
+      timelineUploadToken[n] = (timelineUploadToken[n] || 0) + 1;
+      var hidden = document.getElementById('settings-timeline-' + n + '-image');
+      var p = document.getElementById('settings-timeline-' + n + '-preview');
+      var input = document.getElementById('settings-timeline-' + n + '-input');
+      if (hidden) hidden.value = '';
+      if (input) input.value = '';
+      var fb = timelineFallbacks[n] || '';
+      if (p && fb) setPreviewImg(p, fb, true);
+      var payload = {};
+      payload['homepage_timeline_' + n + '_image'] = '';
+      saveSetting(payload)
+        .then(function(saved){
+          if (!saved || !saved.success) {
+            showMsg(document.getElementById('settings-branding-msg'), (saved && saved.error) || 'Could not clear the timeline image.', false);
+            return;
+          }
+          showMsg(document.getElementById('settings-branding-msg'), 'Timeline image cleared.', true);
+        })
+        .catch(function(){
+          showMsg(document.getElementById('settings-branding-msg'), 'Could not clear the timeline image.', false);
+        });
+    });
+  });
+
+  var investingHeroFallback = <?php echo json_encode($investingHeroFallback); ?>;
+  var investingHeroToken = 0;
+  var investingHeroInput = document.getElementById('settings-investing-hero-input');
+  if (investingHeroInput) {
+    investingHeroInput.addEventListener('change', function(){
+      var p = document.getElementById('settings-investing-hero-preview');
+      var hidden = document.getElementById('settings-investing-hero-image');
+      var token = ++investingHeroToken;
+      uploadAsset('investing_hero', this, p).then(function(res){
+        if (!(res && res.success && res.data && res.data.url)) return;
+        if (token !== investingHeroToken) {
+          saveSetting({ investing_hero_image: (hidden && hidden.value) ? hidden.value : '' }).catch(function(){});
+          return;
+        }
+        if (hidden) hidden.value = res.data.url;
+        setPreviewImg(p, res.data.url, true);
+        saveSetting({ investing_hero_image: res.data.url })
+          .then(function(saved){
+            if (token !== investingHeroToken) return;
+            if (!saved || !saved.success) {
+              showMsg(document.getElementById('settings-branding-msg'), (saved && saved.error) || 'Image uploaded, but saving it failed.', false);
+              return;
+            }
+            showMsg(document.getElementById('settings-branding-msg'), 'Investing image saved.', true);
+          })
+          .catch(function(){
+            if (token !== investingHeroToken) return;
+            showMsg(document.getElementById('settings-branding-msg'), 'Image uploaded, but saving it failed.', false);
+          });
+      });
+    });
+  }
+  var investingHeroClear = document.getElementById('settings-investing-hero-clear');
+  if (investingHeroClear) {
+    investingHeroClear.addEventListener('click', function(){
+      investingHeroToken += 1;
+      var hidden = document.getElementById('settings-investing-hero-image');
+      var p = document.getElementById('settings-investing-hero-preview');
+      var input = document.getElementById('settings-investing-hero-input');
+      if (hidden) hidden.value = '';
+      if (input) input.value = '';
+      if (p && investingHeroFallback) setPreviewImg(p, investingHeroFallback, true);
+      saveSetting({ investing_hero_image: '' })
+        .then(function(saved){
+          if (!saved || !saved.success) {
+            showMsg(document.getElementById('settings-branding-msg'), (saved && saved.error) || 'Could not clear the investing image.', false);
+            return;
+          }
+          showMsg(document.getElementById('settings-branding-msg'), 'Investing image cleared.', true);
+        })
+        .catch(function(){
+          showMsg(document.getElementById('settings-branding-msg'), 'Could not clear the investing image.', false);
+        });
+    });
+  }
 
   document.getElementById('settings-save-admin').addEventListener('click', function(){
     var email = document.getElementById('settings-admin-email').value.trim();

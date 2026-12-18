@@ -35,6 +35,31 @@ body { background-color: var(--brand-bg); scroll-behavior: smooth; }
   font-weight: 700;
 }
 .legal-anchor { scroll-margin-top: 6.5rem; }
+html[data-brand] body .legal-card,
+html[data-brand] body .legal-side-card {
+  background: #ffffff !important;
+  color: #1a1a1a !important;
+}
+html[data-brand] body .legal-card h2,
+html[data-brand] body .legal-card h3,
+html[data-brand] body .legal-card h4,
+html[data-brand] body .legal-card p,
+html[data-brand] body .legal-card li,
+html[data-brand] body .legal-card strong,
+html[data-brand] body .legal-card .text-on-surface,
+html[data-brand] body .legal-side-card h3,
+html[data-brand] body .legal-side-card .text-on-surface { color: #1a1a1a !important; }
+html[data-brand] body .legal-card .text-on-surface-variant,
+html[data-brand] body .legal-card p.text-on-surface-variant,
+html[data-brand] body .legal-side-card .text-on-surface-variant { color: #3f3f3f !important; }
+html[data-brand] body .legal-card .text-primary,
+html[data-brand] body .legal-card h4.text-primary { color: var(--brand-primary) !important; }
+html[data-brand] body .legal-card .text-error,
+html[data-brand] body .legal-card .text-error h3,
+html[data-brand] body .legal-card .text-error .material-symbols-outlined { color: var(--brand-error) !important; }
+html[data-brand] body .legal-nav-link { color: #3f3f3f !important; }
+html[data-brand] body .legal-nav-link.is-active { color: #ffffff !important; }
+html[data-brand] body .legal-card a.text-institutional-blue { color: #1d4ed8 !important; }
 @media print {
   aside, #utility-header, #main-navigation, footer, .legal-print-hide { display: none !important; }
   main { max-width: 100% !important; padding: 0 !important; }
@@ -68,7 +93,7 @@ Terms of Service, Privacy Policy, and investment risk disclosures for <?php echo
 
 <div class="flex flex-col lg:flex-row gap-lg">
 <aside class="lg:w-64 shrink-0 legal-print-hide">
-<div class="sticky top-20 w-full h-fit rounded-xl border border-surface-gray bg-surface-container-lowest p-md flex flex-col gap-xs">
+<div class="legal-side-card brand-light sticky top-20 w-full h-fit rounded-xl border border-surface-gray bg-white p-md flex flex-col gap-xs">
 <div class="mb-sm">
 <h3 class="text-body-lg font-headline-md text-on-surface">Legal Center</h3>
 <p class="font-label-md text-label-md text-on-surface-variant">Last updated June 2026</p>
@@ -91,7 +116,7 @@ Terms of Service, Privacy Policy, and investment risk disclosures for <?php echo
 </aside>
 
 <section class="flex-1 space-y-lg min-w-0">
-<article class="legal-card bg-white rounded-xl p-md md:p-lg legal-anchor" id="tos">
+<article class="legal-card brand-light bg-white rounded-xl p-md md:p-lg legal-anchor" id="tos">
 <div class="flex items-center gap-sm mb-md border-b border-surface-gray pb-sm">
 <span class="font-headline-lg text-primary">01</span>
 <h2 class="font-headline-lg text-headline-lg text-on-surface">Terms of Service</h2>
@@ -153,7 +178,7 @@ Financial markets are inherently unpredictable. <?php echo htmlspecialchars($sit
 </div>
 </article>
 
-<article class="legal-card bg-white rounded-xl p-md md:p-lg legal-anchor" id="privacy">
+<article class="legal-card brand-light bg-white rounded-xl p-md md:p-lg legal-anchor" id="privacy">
 <div class="flex items-center gap-sm mb-md border-b border-surface-gray pb-sm">
 <span class="font-headline-lg text-primary">02</span>
 <h2 class="font-headline-lg text-headline-lg text-on-surface">Privacy Policy</h2>
@@ -216,7 +241,7 @@ Under applicable data protection laws, you have the right to access, rectify, or
 </div>
 </article>
 
-<article class="legal-card bg-white rounded-xl p-md md:p-lg legal-anchor" id="risks">
+<article class="legal-card brand-light bg-white rounded-xl p-md md:p-lg legal-anchor" id="risks">
 <div class="flex items-center gap-sm mb-md border-b border-surface-gray pb-sm">
 <span class="font-headline-lg text-primary">03</span>
 <h2 class="font-headline-lg text-headline-lg text-on-surface">Risk Disclosures</h2>

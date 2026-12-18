@@ -364,7 +364,16 @@ INSERT INTO `site_settings` (`key`, `value`) VALUES
   ('investors_count', '0'),
   ('smartsupp_key', ''),
   ('office_title', ''),
-  ('office_address', '')
+  ('office_address', ''),
+  ('homepage_timeline_1_title', ''),
+  ('homepage_timeline_1_image', ''),
+  ('homepage_timeline_2_title', ''),
+  ('homepage_timeline_2_image', ''),
+  ('homepage_timeline_3_title', ''),
+  ('homepage_timeline_3_image', ''),
+  ('homepage_timeline_4_title', ''),
+  ('homepage_timeline_4_image', ''),
+  ('investing_hero_image', '')
 ON DUPLICATE KEY UPDATE `value` = VALUES(`value`);
 
 -- ---------------------------------------------------------------------------

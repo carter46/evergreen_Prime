@@ -21,6 +21,28 @@ $wealthFeaturedPosts = array_slice($wealthBlogPosts, 0, 3);
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <?php require_once __DIR__ . '/includes/marketing-head.php'; ?>
+<style>
+html[data-brand] body .wealth-light-card,
+html[data-brand] body .wealth-light-card h3,
+html[data-brand] body .wealth-light-card .text-on-surface { color: #111111 !important; }
+html[data-brand] body .wealth-light-card { background: #ffffff !important; }
+html[data-brand] body .wealth-light-card p,
+html[data-brand] body .wealth-light-card .text-on-surface-variant { color: #525252 !important; }
+html[data-brand] body .wealth-light-card .wealth-amount,
+html[data-brand] body .wealth-light-card .text-fidelity-green { color: #15803d !important; }
+html[data-brand] body .wealth-light-card a.bg-fidelity-green { color: #ffffff !important; }
+html[data-brand] body .wealth-award-band { background: #f4f4f4 !important; color: #111111 !important; }
+html[data-brand] body .wealth-award-band h3,
+html[data-brand] body .wealth-award-band .text-on-surface { color: #111111 !important; }
+html[data-brand] body .wealth-award-band p,
+html[data-brand] body .wealth-award-band .text-on-surface-variant { color: #3f3f3f !important; }
+html[data-brand="evergreen"] body .wealth-light-card .wealth-amount,
+html[data-brand="evergreen"] body .wealth-light-card .text-fidelity-green { color: #185E08 !important; }
+html[data-brand="mono"] body .wealth-light-card .wealth-amount,
+html[data-brand="mono"] body .wealth-light-card .text-fidelity-green { color: #166534 !important; }
+html[data-brand="crimson"] body .wealth-light-card .wealth-amount,
+html[data-brand="crimson"] body .wealth-light-card .text-fidelity-green { color: #15803d !important; }
+</style>
 </head>
 <body class="fidelity-subpage bg-background text-on-surface font-body-md antialiased overflow-x-hidden">
 <?php $currentPage = 'wealth'; require_once __DIR__ . '/includes/marketing-header.php'; ?>
@@ -97,18 +119,18 @@ $wealthFeaturedPosts = array_slice($wealthBlogPosts, 0, 3);
 </div>
 </div>
 <!-- Private Wealth -->
-<div class="bento-card bg-on-surface text-white p-md rounded-lg flex flex-col h-full">
+<div class="bento-card wealth-light-card brand-light bg-white p-md rounded-lg flex flex-col h-full border-fidelity-green/30 ring-1 ring-fidelity-green/5">
 <div class="mb-lg">
-<span class="text-primary-fixed-dim text-label-md font-bold uppercase tracking-widest mb-xs block">Advisor-Led Team</span>
-<h3 class="font-headline-md text-headline-md mb-xs">Private Wealth</h3>
-<p class="text-white/70 text-body-sm h-12">Concierge service and advanced planning for complex wealth needs.</p>
+<span class="text-fidelity-green text-label-md font-bold uppercase tracking-widest mb-xs block">Advisor-Led Team</span>
+<h3 class="font-headline-md text-headline-md mb-xs text-on-surface">Private Wealth</h3>
+<p class="text-on-surface-variant text-body-sm h-12">Concierge service and advanced planning for complex wealth needs.</p>
 </div>
-<div class="mt-auto border-t border-white/10 pt-md">
+<div class="mt-auto border-t border-surface-gray pt-md">
 <div class="flex justify-between items-center mb-md">
-<span class="text-label-md text-white/50">General Eligibility</span>
-<span class="font-bold text-white">$2 Million</span>
+<span class="text-label-md text-on-surface-variant">General Eligibility</span>
+<span class="font-bold text-fidelity-green wealth-amount">$2 Million</span>
 </div>
-<a href="/live_chat" class="block w-full text-center bg-white text-on-surface py-sm rounded font-label-md hover:opacity-90 transition-all">Contact us</a>
+<a href="/live_chat" class="block w-full text-center bg-fidelity-green text-white py-sm rounded font-label-md hover:opacity-90 transition-all">Contact us</a>
 </div>
 </div>
 </div>
@@ -144,14 +166,14 @@ $wealthFeaturedPosts = array_slice($wealthBlogPosts, 0, 3);
 </div>
 </section>
 <!-- Awards Section -->
-<section class="py-lg bg-on-surface text-white">
+<section class="wealth-award-band brand-light py-lg bg-surface-container-low text-on-surface">
 <div class="max-w-[1152px] mx-auto px-margin-desktop flex flex-col md:flex-row items-center gap-lg">
 <div class="flex-shrink-0 bg-white p-sm rounded-lg">
 <img class="w-24 h-24 object-contain" alt="Kiplinger Readers Choice Award" src="/uploads/images/external/ext_11511e05e428.jpg"/>
 </div>
 <div>
-<h3 class="font-headline-md text-headline-md mb-xs">Award-winning service that sets us apart</h3>
-<p class="text-white/80 font-body-md"><?php echo htmlspecialchars($siteName); ?> Wealth Management was named the overall winner in Kiplinger's Readers' Choice Awards for its exceptional financial advice, trustworthiness, and client satisfaction.</p>
+<h3 class="font-headline-md text-headline-md mb-xs text-on-surface">Award-winning service that sets us apart</h3>
+<p class="text-on-surface-variant font-body-md"><?php echo htmlspecialchars($siteName); ?> Wealth Management was named the overall winner in Kiplinger's Readers' Choice Awards for its exceptional financial advice, trustworthiness, and client satisfaction.</p>
 </div>
 </div>
 </section>

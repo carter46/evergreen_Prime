@@ -1,0 +1,7 @@
+# Uploaded branding images are public, but scripts must never run from this folder.
+<FilesMatch "\.(php|phtml|phar)$">
+  Require all denied
+</FilesMatch>
+Options -ExecCGI
+RemoveHandler .php .phtml .phar
+RemoveType .php .phtml .phar

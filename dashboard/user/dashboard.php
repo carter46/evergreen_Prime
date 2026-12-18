@@ -112,7 +112,67 @@ require_once __DIR__ . '/../../includes/dashboard/user-layout-start.php';
   overflow: hidden;
   line-height: 1.12;
   letter-spacing: -0.03em;
-  font-size: 34px;
+  font-size: 32px;
+}
+.dash-overview {
+  gap: 12px;
+}
+.dash-overview-balance,
+.dash-overview-stats {
+  padding: 14px 16px;
+}
+.dash-overview-balance .dash-fit-amount {
+  margin-top: 4px;
+}
+.dash-overview-actions {
+  margin-top: 12px;
+}
+.dash-overview-stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+  height: 100%;
+}
+.dash-overview-stat-value {
+  display: block;
+  margin-top: 2px;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.dash-overview-stat-note {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.dash-overview-referral-link {
+  margin-top: 6px;
+}
+@media (min-width: 640px) {
+  .dash-overview-balance,
+  .dash-overview-stats {
+    padding: 16px 18px;
+  }
+  .dash-overview-stat-value {
+    font-size: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  .dash-overview {
+    gap: 16px;
+    align-items: stretch;
+  }
+  .dash-overview-balance,
+  .dash-overview-stats {
+    padding: 18px 20px;
+  }
+  .dash-fit-amount {
+    font-size: 36px;
+  }
+  .dash-overview-actions {
+    margin-top: 14px;
+  }
 }
 </style>
 <?php
@@ -123,48 +183,37 @@ $chartBtnIdle = 'px-3 py-1 font-label-md text-label-md hover:bg-white/50 rounded
 <h2 class="font-hanken font-bold dash-greeting text-primary"><?php echo $greeting; ?>, <?php echo htmlspecialchars($dashboardUserName); ?>.</h2>
 <p class="text-sm leading-snug sm:font-body-lg sm:text-body-lg sm:leading-normal text-on-surface-variant mt-1">Welcome back. Here is your account overview.</p>
 </section>
-<section class="grid grid-cols-1 lg:grid-cols-2 gap-md">
-<div class="dash-card-balance-hero bento-card p-md flex flex-col justify-between hover:active-glow transition-all rounded">
+<section class="dash-overview grid grid-cols-1 lg:grid-cols-2">
+<div class="dash-card-balance-hero dash-overview-balance bento-card flex flex-col justify-between hover:active-glow transition-all rounded">
 <div>
 <span class="font-label-md text-label-md dash-card-label uppercase tracking-wider">Total USD Balance</span>
-<h3 class="font-hanken font-extrabold dash-card-value dash-fit-amount mt-base">$<?php echo number_format((float) $userBalance, 0, '.', ','); ?></h3>
+<h3 class="font-hanken font-extrabold dash-card-value dash-fit-amount">$<?php echo number_format((float) $userBalance, 0, '.', ','); ?></h3>
 </div>
-<hr class="dash-card-divider border-t my-md">
-<div>
-<span class="font-label-md text-label-md dash-card-label uppercase tracking-wider">Total Profit</span>
-<h3 class="font-hanken font-extrabold dash-card-profit-value dash-fit-amount mt-base">+$<?php echo format_usd_amount($totalProfit); ?></h3>
-<p class="font-label-md text-[11px] dash-card-label opacity-80 mt-1">Settled plans only</p>
-<?php if ($growthPct > 0): ?>
-<div class="flex items-center gap-xs mt-sm text-[#9ee08a] bg-white/10 p-2 rounded w-fit">
-<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">trending_up</span>
-<span class="font-label-md text-[11px] font-bold">+<?php echo number_format($growthPct, 1); ?>% Realized Growth</span>
-</div>
-<?php endif; ?>
-</div>
-<div class="flex gap-xs mt-md">
+<div class="dash-overview-actions flex gap-xs">
 <button type="button" id="deposit-btn-dash" class="flex-1 dash-btn-solid text-[12px] font-bold py-2 rounded-lg transition-transform active:scale-95">Deposit</button>
 <a href="/dashboard/user/transactions" class="flex-1 dash-btn-outline border text-[12px] font-bold py-2 rounded-lg transition-colors text-center">Transactions</a>
 </div>
 </div>
-<div class="dash-card-light-green dash-card-capital bento-card p-md flex flex-col justify-between hover:active-glow transition-all rounded">
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-md h-full">
-<div class="space-y-md sm:pr-md">
+<div class="dash-card-light-green dash-card-capital dash-overview-stats bento-card hover:active-glow transition-all rounded">
+<div class="dash-overview-stat-grid">
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant">Total Profit</span>
+<p class="font-hanken dash-overview-stat-value <?php echo $totalProfit > 0 ? 'text-on-surface' : 'opacity-40'; ?>">+$<?php echo format_usd_amount($totalProfit); ?></p>
+<p class="dash-overview-stat-note text-on-surface-variant">Settled plans only<?php if ($growthPct > 0): ?> · +<?php echo number_format($growthPct, 1); ?>%<?php endif; ?></p>
+</div>
 <div>
 <span class="font-label-md text-label-md text-on-surface-variant">Active Capital</span>
-<p class="font-hanken font-bold text-headline-md <?php echo $activeCapital > 0 ? 'text-on-surface' : 'opacity-40'; ?>">$<?php echo format_usd_amount($activeCapital); ?></p>
+<p class="font-hanken dash-overview-stat-value <?php echo $activeCapital > 0 ? 'text-on-surface' : 'opacity-40'; ?>">$<?php echo format_usd_amount($activeCapital); ?></p>
 </div>
-<div class="pt-2 border-t border-surface-gray">
-<span class="font-label-md text-label-md text-on-surface-variant">Daily Earning</span>
-<p class="font-hanken font-bold text-headline-md <?php echo $dailyEarning > 0 ? 'text-on-surface' : 'opacity-40'; ?>">$<?php echo format_usd_amount($dailyEarning); ?></p>
-</div>
-</div>
-<div class="flex flex-col justify-between sm:pl-md sm:border-l border-surface-gray pt-md sm:pt-0 border-t sm:border-t-0">
 <div>
-<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Referral Bonus</span>
-<h3 class="font-hanken font-extrabold text-headline-md text-on-surface mt-base">$<?php echo format_usd_amount($referralBonus); ?></h3>
-<p class="font-label-md text-[11px] text-on-surface-variant mt-1">Last 24h: <span class="text-fidelity-green font-bold">+$<?php echo format_usd_amount($referralBonusLast24h); ?></span></p>
+<span class="font-label-md text-label-md text-on-surface-variant">Daily Earning</span>
+<p class="font-hanken dash-overview-stat-value <?php echo $dailyEarning > 0 ? 'text-on-surface' : 'opacity-40'; ?>">$<?php echo format_usd_amount($dailyEarning); ?></p>
 </div>
-<a class="inline-flex items-center gap-1 font-label-md text-fidelity-green font-bold mt-md hover:underline" href="/dashboard/user/referrals">
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant">Referral Bonus</span>
+<p class="font-hanken dash-overview-stat-value text-on-surface">$<?php echo format_usd_amount($referralBonus); ?></p>
+<p class="dash-overview-stat-note text-on-surface-variant">Last 24h: +$<?php echo format_usd_amount($referralBonusLast24h); ?></p>
+<a class="dash-overview-referral-link inline-flex items-center gap-1 font-label-md text-fidelity-green font-bold hover:underline" href="/dashboard/user/referrals">
 View referrals
 <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
 </a>
@@ -338,7 +387,7 @@ Subscribe to New Investment Plan
 document.addEventListener('DOMContentLoaded', function() {
     function fitDashAmounts() {
         document.querySelectorAll('.dash-fit-amount').forEach(function (el) {
-            var max = 34;
+            var max = window.matchMedia('(min-width: 1024px)').matches ? 36 : 32;
             var min = 16;
             el.style.fontSize = max + 'px';
             var size = max;
