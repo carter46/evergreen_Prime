@@ -60,13 +60,13 @@ $marketingRiskBadge = function (?string $risk): array {
 };
 ?>
 <!DOCTYPE html>
-<html class="light" lang="en">
+<html <?php echo brand_html_attrs('light'); ?>>
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <?php require_once __DIR__ . '/includes/marketing-head.php'; ?>
 <style>
-.marketing-plan-tab.is-active { color: #337722; border-bottom-color: #337722; font-weight: 700; }
+.marketing-plan-tab.is-active { color: var(--brand-button); border-bottom-color: var(--brand-button); font-weight: 700; }
 .marketing-plan-panel { display: none !important; }
 .marketing-plan-panel.is-active { display: block !important; }
 .marketing-plan-tabs-nav {
@@ -103,7 +103,7 @@ $marketingRiskBadge = function (?string $risk): array {
 </div>
 <div class="relative group">
 <div class="absolute -inset-4 bg-primary-container opacity-10 blur-3xl group-hover:opacity-20 transition-opacity"></div>
-<img class="relative w-full h-auto drop-shadow-2xl rounded-xl investing-hero-img" data-alt="A clean and modern high-fidelity smartphone display showcasing an advanced trading application with a bright green upward-trending line chart against a dark minimalist UI. The phone is elegantly floating in a light green studio environment with soft, professional directional lighting, creating a high-end corporate fintech aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCSC2yMFj3sXrbyN255I81PgE07HBquJhUXRucvnYabm7tUfkoeR_fS4zOokwVEwYvoDw-FAKqE8POB67jc8MGDUqJki8BdrdL8ff0EtI9sccebsD7fN3-2U2-WiS0jQWE1gQCc3cNHhcYx3DaAnPbAwm2uIMwqIEMds1cajhxaQQ2zRTxiuvo9ogkvnSvkuoZy4d61GCnqS8CzCbhsJVdO-AcEd-SRwfy8mqrZHoYwSBVslyoxh13QgQ"/>
+<img class="relative w-full h-auto drop-shadow-2xl rounded-xl investing-hero-img" data-alt="A clean and modern high-fidelity smartphone display showcasing an advanced trading application with a bright green upward-trending line chart against a dark minimalist UI. The phone is elegantly floating in a light green studio environment with soft, professional directional lighting, creating a high-end corporate fintech aesthetic." src="/uploads/images/external/ext_b68a9e1a7873.jpg"/>
 </div>
 </section>
 <!-- Investment Plans -->
@@ -141,7 +141,7 @@ $marketingRiskBadge = function (?string $risk): array {
     $riskBadge = $marketingRiskBadge($plan['investment_risk'] ?? 'mid');
     $periodReturn = format_plan_period_return($plan['yield_min'] ?? 0, $planDays);
 ?>
-<div class="card-shadow rounded-xl bg-white p-md md:p-lg flex flex-col h-full hover-lift">
+<div class="investing-plan-card card-shadow rounded-xl bg-white p-md md:p-lg flex flex-col h-full hover-lift">
 <div class="flex items-start gap-3 mb-md">
 <?php echo plan_logo_markup($plan['logo_url'] ?? null, $plan['name'], 'w-10 h-10 shrink-0', 'text-sm'); ?>
 <div class="flex-1 min-w-0">
@@ -174,7 +174,7 @@ $marketingRiskBadge = function (?string $risk): array {
 </div>
 <?php endif; ?>
 </div>
-<a href="<?php echo htmlspecialchars($investCtaUrl); ?>" class="w-full bg-fidelity-green hover:opacity-90 text-white font-label-md text-center py-sm rounded-lg transition-all flex items-center justify-center gap-xs">
+<a href="<?php echo htmlspecialchars($investCtaUrl); ?>" class="investing-plan-cta w-full bg-fidelity-green hover:opacity-90 text-white font-label-md text-center py-sm rounded-lg transition-all flex items-center justify-center gap-xs">
 <span>Invest Now</span>
 <span class="material-symbols-outlined text-[18px]">trending_up</span>
 </a>
@@ -255,12 +255,10 @@ $marketingRiskBadge = function (?string $risk): array {
 </section>
 </main>
 
-<!-- Fixed Floating Help (Mobile) -->
-<div class="fixed bottom-6 right-6 md:hidden">
-<button class="bg-fidelity-green text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center">
+<!-- Fixed Floating Help (Mobile) — sits above Smartsupp -->
+<a href="/live_chat" class="fixed right-4 md:hidden z-[55] bg-fidelity-green text-on-primary w-14 h-14 rounded-full shadow-lg flex items-center justify-center hover:opacity-90" aria-label="Live chat" style="bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));">
 <span class="material-symbols-outlined">chat_bubble</span>
-</button>
-</div>
+</a>
 
 <?php require_once __DIR__ . '/includes/marketing-footer.php'; ?>
 

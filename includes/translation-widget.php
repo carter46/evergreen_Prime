@@ -84,7 +84,7 @@ window.gtranslateSettings = {
         try {
             var scope = root && root.querySelectorAll ? root : document;
             var icons = scope.querySelectorAll(
-                '.material-icons, .material-icons-round, .material-symbols-outlined, .material-symbols-rounded'
+                '.icon, .material-icons, .material-icons-round, .material-symbols-outlined, .material-symbols-rounded, svg.icon'
             );
             for (var i = 0; i < icons.length; i++) {
                 var el = icons[i];

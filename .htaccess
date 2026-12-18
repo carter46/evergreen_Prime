@@ -27,6 +27,7 @@ Options -Indexes
 
     # Dashboard - router redirects by role; explicit mappings (clean URL -> PHP)
     RewriteRule ^dashboard/?$ dashboard/index.php [L]
+    RewriteRule ^dashboard/user/?$ dashboard/user/dashboard.php [L]
     RewriteRule ^dashboard/user/dashboard$ dashboard/user/dashboard.php [L]
     RewriteRule ^dashboard/user/wallet$ dashboard/user/user_wallet.php [L]
     RewriteRule ^dashboard/user/profile$ dashboard/user/user_profile.php [L]

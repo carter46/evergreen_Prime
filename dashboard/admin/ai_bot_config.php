@@ -16,10 +16,10 @@ $earningsActive = !$earningsPaused;
 $interval = $settings['distribution_interval'];
 $showStartTime = in_array($interval, ['daily', 'weekly', 'monthly'], true);
 
-$pageTitle = $siteName . ' Admin | AI Bot Config';
+$pageTitle = $siteName . ' Admin | Earnings Engine';
 require_once __DIR__ . '/../../includes/dashboard/admin-layout-start.php';
-$pageHeading = 'AI Bot Configuration';
-$pageSubtitle = 'Central control panel for automated earnings distribution and global system rules.';
+$pageHeading = 'Earnings Engine';
+$pageSubtitle = 'Control automated earnings distribution and global withdrawal limits.';
 include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
 ?>
 
@@ -35,9 +35,9 @@ include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
 <section class="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-6">
 <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
 <span class="material-symbols-outlined text-primary">account_balance</span>
-Global Withdrawal Limits (USDT)
+Global Withdrawal Limits (USD)
 </h2>
-<p class="text-sm text-slate-500 dark:text-zinc-400 mb-4">System-wide min and max limits. Displayed as USD equivalent.</p>
+<p class="text-sm text-slate-500 dark:text-zinc-400 mb-4">System-wide min and max withdrawal limits in USD.</p>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 <div>
 <label class="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-2">Minimum Withdrawal ($)</label>
@@ -108,7 +108,7 @@ Save Settings
 <span class="material-symbols-outlined text-primary">play_arrow</span>
 Manual Distribution
 </h2>
-<p class="text-sm text-slate-500 dark:text-zinc-400 mb-4">Immediately credit all eligible users. Ignores schedules and intervals. Uses same ROI logic, credits in USDT.</p>
+<p class="text-sm text-slate-500 dark:text-zinc-400 mb-4">Immediately credit all eligible users. Ignores schedules and intervals. Uses the same ROI logic and credits the USD wallet.</p>
 <button type="button" id="ai-manual-distribute" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-lg font-semibold flex items-center gap-2 transition-colors">
 <span class="material-symbols-outlined text-lg">send</span>
 Run Manual Distribution

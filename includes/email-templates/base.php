@@ -9,10 +9,20 @@ $heading = $heading ?? ('Your ' . get_site_name() . ' update');
 $content_html = $content_html ?? '<p>Your message content here.</p>';
 $cta_text = $cta_text ?? null;
 $cta_url = $cta_url ?? '#';
-$site_url = $site_url ?? '/';
+$site_url = $site_url ?? (function_exists('get_base_url') ? get_base_url() : '/');
 $siteName = $siteName ?? get_site_name();
 $siteLogo = get_site_setting('site_logo', '');
 [$brandBase, $brandAccent] = get_site_brand_parts($siteName);
+$brandAccentColor = function_exists('get_brand_button_color') ? get_brand_button_color() : '#337722';
+$brandPrimaryColor = function_exists('get_brand_primary_color') ? get_brand_primary_color() : '#185E08';
+$logoAbs = '';
+if (!empty($siteLogo)) {
+    if (str_starts_with($siteLogo, 'http://') || str_starts_with($siteLogo, 'https://')) {
+        $logoAbs = $siteLogo;
+    } else {
+        $logoAbs = rtrim((string) $site_url, '/') . '/' . ltrim($siteLogo, '/');
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -23,19 +33,22 @@ $siteLogo = get_site_setting('site_logo', '');
 <title><?= htmlspecialchars($siteName) ?> | Transactional Email</title>
 <style>
 body{font-family:'Space Grotesk',Arial,sans-serif;margin:0;padding:0;background-color:#f8f8f5;color:#1d180c}
-a{color:#ffc105;text-decoration:none}
+a{color:<?= htmlspecialchars($brandAccentColor) ?>;text-decoration:none}
 </style>
 </head>
 <body style="font-family:'Space Grotesk',Arial,sans-serif;margin:0;padding:0;background-color:#f8f8f5;color:#1d180c;line-height:1.6">
 <div style="max-width:600px;margin:0 auto;padding:24px">
 <div style="background:#fff;border:1px solid #e5e5e0;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.06)">
-<div style="height:6px;width:100%;background:#ffc105"></div>
+<div style="height:6px;width:100%;background:<?= htmlspecialchars($brandAccentColor) ?>"></div>
 <div style="padding:32px 40px 24px;background:#fff;border-bottom:1px solid #f0f0f0;text-align:center">
-<span style="font-size:32px;font-weight:700;color:#1d180c;letter-spacing:-0.02em;line-height:1.2"><?= htmlspecialchars($brandBase) ?><?php if ($brandAccent !== ''): ?><span style="color:#ffc105"><?= htmlspecialchars($brandAccent) ?></span><?php endif; ?></span>
+<?php if ($logoAbs !== ''): ?>
+<img src="<?= htmlspecialchars($logoAbs) ?>" alt="<?= htmlspecialchars($siteName) ?>" style="max-height:48px;max-width:220px;margin:0 auto 12px;display:block"/>
+<?php endif; ?>
+<span style="font-size:32px;font-weight:700;color:#1d180c;letter-spacing:-0.02em;line-height:1.2"><?= htmlspecialchars($brandBase) ?><?php if ($brandAccent !== ''): ?><span style="color:<?= htmlspecialchars($brandAccentColor) ?>"><?= htmlspecialchars($brandAccent) ?></span><?php endif; ?></span>
 </div>
 <div style="padding:32px 40px">
 <div style="margin-bottom:24px;text-align:center">
-<span style="display:inline-block;padding:6px 12px;background:rgba(255,193,5,0.15);color:#b8860b;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;border-radius:9999px"><?= htmlspecialchars($badge) ?></span>
+<span style="display:inline-block;padding:6px 12px;background:<?= htmlspecialchars($brandAccentColor) ?>22;color:<?= htmlspecialchars($brandPrimaryColor) ?>;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;border-radius:9999px"><?= htmlspecialchars($badge) ?></span>
 </div>
 <h2 style="margin:0 0 24px;font-size:28px;font-weight:700;color:#1d180c;line-height:1.3"><?= htmlspecialchars($heading) ?></h2>
 <div style="color:#5c5c52;font-size:16px;line-height:1.7">
@@ -43,7 +56,7 @@ a{color:#ffc105;text-decoration:none}
 </div>
 <?php if ($cta_text): ?>
 <div style="margin-top:32px;margin-bottom:32px;text-align:center">
-<a href="<?= htmlspecialchars($cta_url) ?>" style="display:inline-block;padding:16px 32px;background:#ffc105;color:#1d180c;font-weight:700;font-size:16px;border-radius:8px;text-decoration:none;box-shadow:0 4px 14px rgba(255,193,5,0.35)"><?= htmlspecialchars($cta_text) ?> →</a>
+<a href="<?= htmlspecialchars($cta_url) ?>" style="display:inline-block;padding:16px 32px;background:<?= htmlspecialchars($brandAccentColor) ?>;color:#ffffff;font-weight:700;font-size:16px;border-radius:8px;text-decoration:none;box-shadow:0 4px 14px <?= htmlspecialchars($brandAccentColor) ?>55"><?= htmlspecialchars($cta_text) ?> →</a>
 </div>
 <?php endif; ?>
 <hr style="border:none;border-top:1px solid #e5e5e0;margin:24px 0"/>

@@ -67,7 +67,7 @@ try {
 } catch (Throwable $e) {}
 $pageTitle = $siteName . ' | Referrals';
 $pageHeading = 'Referral Program';
-$pageSubtitle = 'Share your link. When people join and invest, you earn USDT bonuses from their activity.';
+$pageSubtitle = 'Share your link. When people join and invest, you earn USD bonuses from their activity.';
 require_once __DIR__ . '/../../includes/dashboard/user-layout-start.php';
 include __DIR__ . '/../../includes/dashboard/user-page-title.php';
 ?>
@@ -96,7 +96,7 @@ include __DIR__ . '/../../includes/dashboard/user-page-title.php';
 </div>
 <div class="rounded-lg bg-surface-container-low border border-surface-gray p-4 text-sm text-on-surface-variant">
 <p class="text-on-surface font-semibold mb-1">Example</p>
-<p>You refer <strong>B</strong> → you get <?php echo htmlspecialchars($referralPctDisplay); ?>% of B&rsquo;s first deposit and daily earnings. B refers <strong>C</strong> → B gets <?php echo htmlspecialchars($referralPctDisplay); ?>% from C, and you get <?php echo htmlspecialchars($referralL2PctDisplay); ?>% from C (one level deep only). All bonuses are credited to your wallet in USDT.</p>
+<p>You refer <strong>B</strong> → you get <?php echo htmlspecialchars($referralPctDisplay); ?>% of B&rsquo;s first deposit and daily earnings. B refers <strong>C</strong> → B gets <?php echo htmlspecialchars($referralPctDisplay); ?>% from C, and you get <?php echo htmlspecialchars($referralL2PctDisplay); ?>% from C (one level deep only). All bonuses are credited to your USD wallet.</p>
 </div>
 </div>
 

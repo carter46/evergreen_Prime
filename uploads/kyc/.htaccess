@@ -1,5 +1,2 @@
-# Deny direct access to KYC documents
-# Documents should only be accessed via /api/admin/kyc-view.php (admin only)
-<FilesMatch ".*">
-    Require all denied
-</FilesMatch>
+﻿# Deny web access to this directory
+Require all denied

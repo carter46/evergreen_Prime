@@ -6,12 +6,12 @@ $u = get_current_user_data() ?? [];
 $userName = $u['name'] ?? 'User';
 $avatarUrl = $u['avatar_url'] ?? null;
 $initials = strtoupper(substr($userName ?: 'U', 0, 2));
-$isVerified = !empty($u['verified']) || (($u['kyc_status'] ?? '') === 'approved');
+$isVerified = (($u['kyc_status'] ?? '') === 'verified');
 require_once __DIR__ . '/user-social-proof-data.php';
 $tickerMessages = user_dashboard_social_proof_messages();
 $tickerText = implode(' &nbsp;&bull;&nbsp; ', array_map('htmlspecialchars', $tickerMessages));
 if ($tickerText === '') {
-    $tickerText = 'Live institutional trading activity updates';
+    $tickerText = 'Account updates';
 }
 ?>
 <header class="user-topbar fixed top-0 left-0 lg:left-64 right-0 bg-surface-container-lowest border-b border-surface-gray grid grid-cols-[auto_minmax(0,1fr)_auto] items-center px-3 sm:px-4 lg:px-lg z-40 gap-2">
@@ -35,7 +35,7 @@ if ($tickerText === '') {
 <?php if ($isVerified): ?>
 <span class="material-symbols-outlined text-fidelity-green text-[14px]" style="font-variation-settings: 'FILL' 1;">verified</span>
 <?php endif; ?>
-<span class="font-label-md text-[10px] text-on-surface-variant">AI Core</span>
+<span class="font-label-md text-[10px] text-on-surface-variant"><?php echo $isVerified ? 'KYC verified' : 'Client'; ?></span>
 </div>
 </div>
 <?php if ($avatarUrl): ?>
@@ -45,9 +45,8 @@ if ($tickerText === '') {
 <?php endif; ?>
 </div>
 <div class="hidden sm:flex items-center gap-md">
-<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors">notifications_active</span>
 <div class="px-sm py-1 border border-fidelity-green/30 bg-fidelity-green/5 rounded text-fidelity-green font-label-md text-label-md whitespace-nowrap">
-AI Core Online
+Account online
 </div>
 </div>
 </div>

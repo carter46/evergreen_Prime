@@ -20,14 +20,17 @@ $activePlans = [];
 $maturedPlans = [];
 $liquidatedPlans = [];
 $userUsdBalance = 0.0;
-$period = $_GET['period'] ?? '1D';
+$period = $_GET['period'] ?? 'ALL';
+if (!in_array($period, ['1D', '1W', '1M', '1Y', 'ALL'], true)) {
+    $period = 'ALL';
+}
 $days = match($period) {
     '1D' => 1,
     '1W' => 7,
     '1M' => 30,
     '1Y' => 365,
     'ALL' => 9999,
-    default => 1
+    default => 9999
 };
 $chartAxisMode = 'day';
 try {
@@ -320,7 +323,7 @@ function portfolio_plan_card(array $ap, string $tab, float $userUsdBalance): voi
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm mb-3">
             <div><span class="text-on-surface-variant block text-xs">Amount</span><span class="font-bold text-on-surface">$<?= format_usd_amount($amount) ?></span></div>
-            <div><span class="text-on-surface-variant block text-xs">Yield</span><span class="font-bold text-fidelity-green"><?= number_format($yieldMin, 1) ?>–<?= number_format($yieldMax, 1) ?>%</span></div>
+            <div><span class="text-on-surface-variant block text-xs">Daily yield</span><span class="font-bold text-fidelity-green"><?= abs($yieldMax - $yieldMin) < 0.05 ? number_format($yieldMin, 1) . '%' : number_format($yieldMin, 1) . '–' . number_format($yieldMax, 1) . '%' ?></span></div>
             <div><span class="text-on-surface-variant block text-xs"><?= $tab === 'active' ? 'Days left' : 'Duration' ?></span><span class="font-bold text-on-surface"><?= $tab === 'active' ? (int) $daysLeft : $durationDays . ' days' ?></span></div>
         </div>
         <?php if ($tab === 'active'): ?>
@@ -342,8 +345,8 @@ function portfolio_plan_card(array $ap, string $tab, float $userUsdBalance): voi
     <?php
 }
 
-$pageTitle = $siteName . ' | My Portfolio';
-$pageHeading = 'My Portfolio';
+$pageTitle = $siteName . ' | My Investments';
+$pageHeading = 'My Investments';
 $pageSubtitle = 'Track active, matured, and liquidated investments alongside cumulative performance.';
 require_once __DIR__ . '/../../includes/dashboard/user-layout-start.php';
 include __DIR__ . '/../../includes/dashboard/user-page-title.php';
@@ -357,8 +360,8 @@ include __DIR__ . '/../../includes/dashboard/user-page-title.php';
     to { opacity: 1; transform: translateY(0); }
 }
 .animate-fade-in { animation: fadeIn 0.5s ease forwards; }
-.analytics-filter-btn.is-active { background: #fff; color: #185e08; font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
-.portfolio-tab.is-active { color: #185e08; border-bottom-color: #185e08; }
+.analytics-filter-btn.is-active { background: #fff; color: var(--brand-primary); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+.portfolio-tab.is-active { color: var(--brand-primary); border-bottom-color: var(--brand-primary); }
 </style>
 <!-- Top Stats Grid -->
 <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-md mb-lg">
@@ -371,7 +374,7 @@ include __DIR__ . '/../../includes/dashboard/user-page-title.php';
 <span class="text-xs font-bold text-fidelity-green bg-fidelity-green/10 px-2 py-1 rounded-full">+<?php echo number_format($profitGrowthPct, 1); ?>%</span>
 <?php endif; ?>
 </div>
-<h3 class="text-on-surface-variant text-sm font-medium font-label-md">Total Profit</h3>
+<h3 class="text-on-surface-variant text-sm font-medium font-label-md">Total Profit<?php echo $period === 'ALL' ? '' : ' (' . htmlspecialchars($period) . ')'; ?></h3>
 <div class="flex items-end gap-2 mt-1">
 <span class="text-2xl font-bold tracking-tight font-hanken text-on-surface">$<?php echo format_usd_amount($totalProfit); ?></span>
 </div>
@@ -423,7 +426,7 @@ include __DIR__ . '/../../includes/dashboard/user-page-title.php';
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
 <h2 class="text-lg font-bold flex items-center gap-2">
 <span class="material-symbols-outlined text-primary text-xl">savings</span>
-                        My Portfolio
+                        My Investments
 </h2>
 <a href="/dashboard/user/investment-plans" class="text-sm text-primary font-semibold hover:underline">Browse plans →</a>
 </div>
@@ -480,7 +483,7 @@ include __DIR__ . '/../../includes/dashboard/user-page-title.php';
 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
 <h2 class="text-lg font-bold flex items-center gap-2">
                         Cumulative Performance
-                        <span class="material-symbols-outlined text-on-surface-variant text-base cursor-help" title="Visualizes your total earnings growth over time">info</span>
+                        <span class="material-symbols-outlined text-on-surface-variant text-base cursor-help" title="Cumulative deposits minus withdrawals plus payouts for the selected period">info</span>
 </h2>
 <div class="flex bg-surface-container rounded-lg p-1 gap-1">
 <button type="button" data-period="1D" class="analytics-filter-btn px-3 py-1 text-xs font-semibold rounded hover:bg-white transition-all<?php echo $period === '1D' ? ' is-active' : ''; ?>">1D</button>
@@ -519,14 +522,14 @@ if (!empty($chartData)) {
 <svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 1000 300">
 <defs>
 <linearGradient id="analyticsChartGradient" x1="0" x2="0" y1="0" y2="1">
-<stop offset="0%" stop-color="#337722" stop-opacity="0.2"></stop>
-<stop offset="100%" stop-color="#337722" stop-opacity="0"></stop>
+<stop offset="0%" stop-color="var(--brand-button)" stop-opacity="0.2"></stop>
+<stop offset="100%" stop-color="var(--brand-button)" stop-opacity="0"></stop>
 </linearGradient>
 </defs>
 <path d="<?php echo htmlspecialchars($areaD); ?>" fill="url(#analyticsChartGradient)"></path>
-<path d="<?php echo htmlspecialchars($pathD); ?>" fill="none" stroke="#337722" stroke-width="3"></path>
+<path d="<?php echo htmlspecialchars($pathD); ?>" fill="none" stroke="var(--brand-button)" stroke-width="3"></path>
 <?php foreach ($points as $i => $p): $step = max(1, (int) floor($count / 5)); if ($i % $step === 0 || $i === $count - 1): list($px, $py) = explode(',', $p); ?>
-<circle cx="<?php echo $px; ?>" cy="<?php echo $py; ?>" fill="#337722" r="4"></circle>
+<circle cx="<?php echo $px; ?>" cy="<?php echo $py; ?>" fill="var(--brand-button)" r="4"></circle>
 <?php endif; endforeach; ?>
 </svg>
 <div class="flex justify-between mt-4 px-2 text-xs text-on-surface-variant font-medium">
@@ -595,7 +598,7 @@ Personal best: <?php echo (int)$personalBestStreakDays; ?> day<?php echo ((int)$
 <!-- History Table Section -->
 <div class="bento-card rounded-xl overflow-hidden">
 <div class="p-6 border-b border-surface-gray flex flex-col md:flex-row md:items-center justify-between gap-4">
-<h2 class="text-lg font-bold">Distribution History</h2>
+<h2 class="text-lg font-bold">Account activity</h2>
 <div class="flex items-center gap-3">
 <div class="relative">
 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
@@ -611,7 +614,7 @@ Personal best: <?php echo (int)$personalBestStreakDays; ?> day<?php echo ((int)$
 <thead>
 <tr class="bg-surface-container-low text-on-surface-variant text-xs font-bold uppercase tracking-wider">
 <th class="px-6 py-4">Date &amp; Time</th>
-<th class="px-6 py-4">Investment Plan</th>
+<th class="px-6 py-4">Type / Plan</th>
 <th class="px-6 py-4">Asset</th>
 <th class="px-6 py-4">Amount (USD)</th>
 <th class="px-6 py-4">ROI %</th>
@@ -621,9 +624,9 @@ Personal best: <?php echo (int)$personalBestStreakDays; ?> day<?php echo ((int)$
 <tbody class="text-sm divide-y divide-surface-gray">
 <?php
 $coinLogosAnalytics = [
-    'BTC' => 'https://assets.coingecko.com/coins/images/1/large/bitcoin.png',
-    'ETH' => 'https://assets.coingecko.com/coins/images/279/large/ethereum.png',
-    'USDT' => 'https://assets.coingecko.com/coins/images/325/large/Tether.png',
+    'BTC' => '/uploads/images/coins/bitcoin.png',
+    'ETH' => '/uploads/images/coins/ethereum.png',
+    'USDT' => '/uploads/images/coins/Tether.png',
 ];
 foreach ($analyticsTx as $tx):
     $txAmt = (float)($tx['amount'] ?? 0);
@@ -738,9 +741,9 @@ foreach ($analyticsTx as $tx):
 </div>
 </div>
 <!-- Floating Help Button -->
-<button class="fixed bottom-6 right-6 w-14 h-14 bg-surface-container-highest text-on-surface rounded-full flex items-center justify-center shadow-xl hover:scale-105 transition-transform z-50">
+<a href="/live_chat" class="fixed right-4 w-14 h-14 bg-surface-container-highest text-on-surface rounded-full flex items-center justify-center shadow-xl hover:scale-105 transition-transform z-50" aria-label="Get support" style="bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));">
 <span class="material-symbols-outlined">support_agent</span>
-</button>
+</a>
 <?php require_once __DIR__ . '/../../includes/app-script.php'; ?>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -798,7 +801,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         var pathD = 'M' + points.join(' L');
         var areaD = pathD + ' L1000,300 L0,300 Z';
-        chartWrapper.innerHTML = '<svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 1000 300"><defs><linearGradient id="analyticsChartGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#337722" stop-opacity="0.2"></stop><stop offset="100%" stop-color="#337722" stop-opacity="0"></stop></linearGradient></defs><path d="' + areaD + '" fill="url(#analyticsChartGradient)"></path><path d="' + pathD + '" fill="none" stroke="#337722" stroke-width="3"></path></svg><div class="flex justify-between mt-4 px-2 text-xs text-on-surface-variant font-medium">' + dates.map(function(d){ return '<span>' + d + '</span>'; }).join('') + '</div>';
+        chartWrapper.innerHTML = '<svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 1000 300"><defs><linearGradient id="analyticsChartGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="var(--brand-button)" stop-opacity="0.2"></stop><stop offset="100%" stop-color="var(--brand-button)" stop-opacity="0"></stop></linearGradient></defs><path d="' + areaD + '" fill="url(#analyticsChartGradient)"></path><path d="' + pathD + '" fill="none" stroke="var(--brand-button)" stroke-width="3"></path></svg><div class="flex justify-between mt-4 px-2 text-xs text-on-surface-variant font-medium">' + dates.map(function(d){ return '<span>' + d + '</span>'; }).join('') + '</div>';
         animateChart(chartWrapper);
     }
 

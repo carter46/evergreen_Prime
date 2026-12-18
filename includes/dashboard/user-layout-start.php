@@ -6,7 +6,7 @@
 $siteName = $siteName ?? get_site_name();
 ?>
 <!DOCTYPE html>
-<html class="light" lang="en">
+<html <?php echo brand_html_attrs('light'); ?>>
 <head>
 <?php require __DIR__ . '/user-head.php'; ?>
 </head>

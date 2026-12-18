@@ -12,7 +12,7 @@ $authHeaderLink = ['prefix' => 'Already have an account?', 'href' => '/login', '
 $refPrefill = isset($_GET['ref']) ? strtoupper(trim((string)$_GET['ref'])) : '';
 ?>
 <!DOCTYPE html>
-<html class="light" lang="en">
+<html <?php echo brand_html_attrs('light'); ?>>
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -136,7 +136,7 @@ Join investors who trust <?php echo htmlspecialchars($siteName); ?> with their w
 <div class="flex gap-2 items-start">
 <input class="mt-0.5 rounded-sm text-fidelity-green border-gray-300 focus:ring-fidelity-green" id="terms" type="checkbox"/>
 <label class="auth-terms-label" for="terms">
-I agree to the <a href="/legal_centre#terms">Customer Agreement</a>,
+I agree to the <a href="/legal_centre#tos">Customer Agreement</a>,
 <a href="/legal_centre">Electronic Delivery Disclosure</a>, and
 <a href="/legal_centre#privacy">Privacy Policy</a>.
 </label>

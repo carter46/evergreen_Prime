@@ -8,7 +8,12 @@
  * @return string HTML output
  */
 function renderEmailTemplate($template, array $vars = []) {
+    ob_start();
     $config = include dirname(__DIR__, 2) . '/config.php';
+    ob_end_clean();
+    if (!is_array($config)) {
+        $config = [];
+    }
     require_once dirname(__DIR__) . '/helpers.php';
     $vars['config'] = $config;
     $vars['site_url'] = $vars['site_url'] ?? get_base_url();

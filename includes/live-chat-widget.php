@@ -2,6 +2,8 @@
 require_once __DIR__ . '/helpers.php';
 $smartsuppKey = trim((string) get_site_setting('smartsupp_key', ''));
 if ($smartsuppKey === '') return;
+$smartsuppPrimary = function_exists('get_brand_button_color') ? get_brand_button_color() : '#337722';
+$smartsuppSecondary = function_exists('get_brand_primary_color') ? get_brand_primary_color() : '#185E08';
 ?>
 <script>
 (function() {
@@ -11,8 +13,8 @@ if ($smartsuppKey === '') return;
   window._smartsupp.key = <?php echo json_encode($smartsuppKey); ?>;
   window._smartsupp.widget = {
     colors: {
-      primary: '#f9bd0b',
-      secondary: '#231e0f'
+      primary: <?php echo json_encode($smartsuppPrimary); ?>,
+      secondary: <?php echo json_encode($smartsuppSecondary); ?>
     }
   };
   window.smartsupp || (function(d) {

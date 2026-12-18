@@ -50,6 +50,19 @@ $allowedKeys = [
     'office_address',
     'smartsupp_key',
     'deposit_countdown_minutes',
+    // Brand themes + homepage hero + optional promo toggles
+    'brand_theme',
+    'homepage_hero_slide_1',
+    'homepage_hero_slide_2',
+    'homepage_hero_slide_3',
+    'homepage_youtube_enabled',
+    'about_youtube_enabled',
+    'homepage_modal_enabled',
+    'about_header_image_enabled',
+    'about_founder_name',
+    'about_founder_title',
+    'about_founder_quote',
+    'about_founder_image',
 ];
 $sensitiveKeys = ['mail_smtp_password', 'mail_imap_password'];
 
@@ -92,11 +105,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         'homepage_youtube_url' => '',
         'about_youtube_url' => '',
         'homepage_modal_image' => '',
-        'header_image' => '/bloombit.jpg',
-        'office_title' => 'London Office',
-        'office_address' => '40 Bank Street, Canary Wharf<br/>London, E14 5NR<br/>United Kingdom',
-        'smartsupp_key' => '6fe6ebe5789e92d09f1a2fd405bd5b7d7967835d',
+        'header_image' => '',
+        'office_title' => '',
+        'office_address' => '',
+        'smartsupp_key' => '',
         'deposit_countdown_minutes' => '30',
+        'brand_theme' => 'evergreen',
+        'homepage_hero_slide_1' => '',
+        'homepage_hero_slide_2' => '',
+        'homepage_hero_slide_3' => '',
+        'homepage_youtube_enabled' => '0',
+        'about_youtube_enabled' => '0',
+        'homepage_modal_enabled' => '0',
+        'about_header_image_enabled' => '0',
+        'about_founder_name' => 'Martin Harris',
+        'about_founder_title' => 'Founder & CEO',
+        'about_founder_quote' => 'In a world of noise, we provide the clarity of computation. Our goal is to build a bridge to the future of finance, where every investor has institutional-grade weaponry in their arsenal.',
+        'about_founder_image' => '',
         // write-only flags
         'mail_smtp_password_set' => '0',
         'mail_imap_password_set' => '0',
@@ -148,6 +173,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if ($k === 'referral_enabled') {
             $v = in_array(strtolower($v), ['1', 'true', 'yes', 'on'], true) ? '1' : '0';
+        }
+        if (in_array($k, ['homepage_youtube_enabled', 'about_youtube_enabled', 'homepage_modal_enabled', 'about_header_image_enabled'], true)) {
+            $v = in_array(strtolower($v), ['1', 'true', 'yes', 'on'], true) ? '1' : '0';
+        }
+        if ($k === 'brand_theme') {
+            $vv = strtolower($v);
+            if ($vv === 'green') $vv = 'evergreen';
+            if ($vv === 'black_white' || $vv === 'black-and-white' || $vv === 'bw') $vv = 'mono';
+            if (!in_array($vv, ['evergreen', 'crimson', 'mono'], true)) continue;
+            $v = $vv;
         }
         if ($k === 'referral_percentage' || $k === 'referral_level2_percentage' || $k === 'deposit_bonus_percentage') {
             $pct = (float) $v;

@@ -13,6 +13,7 @@ $dailyEarning = 0;
 $referralBonus = 0;
 $referralBonusLast24h = 0;
 $activeInvestments = [];
+$recentTransactions = [];
 $chartData = [];
 $period = $_GET['period'] ?? '1M';
 $plansByTypeForTrades = [];
@@ -72,6 +73,9 @@ try {
     }
     $referralBonus = get_user_total_referral_bonus($pdo, (int) $userId);
     $referralBonusLast24h = get_user_total_referral_bonus($pdo, (int) $userId, null, 24);
+    $txStmt = $pdo->prepare('SELECT type, amount, currency, status, created_at FROM transactions WHERE user_id = ? ORDER BY created_at DESC LIMIT 5');
+    $txStmt->execute([$userId]);
+    $recentTransactions = $txStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
     // activeInvestments and dailyEarning already populated above
     // Fetch transaction data for chart based on selected period
     $stmt = $pdo->prepare("SELECT DATE(created_at) as date, type, SUM(amount) as total FROM transactions WHERE user_id = ? AND type IN ('deposit', 'withdrawal') AND created_at >= DATE_SUB(NOW(), INTERVAL ? DAY) GROUP BY DATE(created_at), type ORDER BY date ASC");
@@ -99,7 +103,17 @@ $activePlanCount = count($activeInvestments);
 require_once __DIR__ . '/../../includes/dashboard/user-layout-start.php';
 ?>
 <style>
-.dash-trade-tab.is-active { color: #185e08; border-bottom-color: #185e08; font-weight: 700; }
+.dash-trade-tab.is-active { color: var(--brand-primary); border-bottom-color: var(--brand-primary); font-weight: 700; }
+.dash-fit-amount {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  font-size: 34px;
+}
 </style>
 <?php
 $chartBtnActive = 'px-3 py-1 font-label-md text-label-md bg-white shadow-sm rounded text-primary font-bold';
@@ -107,18 +121,18 @@ $chartBtnIdle = 'px-3 py-1 font-label-md text-label-md hover:bg-white/50 rounded
 ?>
 <section class="mb-xl">
 <h2 class="font-hanken font-bold dash-greeting text-primary"><?php echo $greeting; ?>, <?php echo htmlspecialchars($dashboardUserName); ?>.</h2>
-<p class="text-sm leading-snug sm:font-body-lg sm:text-body-lg sm:leading-normal text-on-surface-variant mt-1">Welcome back to your institutional trading hub.</p>
+<p class="text-sm leading-snug sm:font-body-lg sm:text-body-lg sm:leading-normal text-on-surface-variant mt-1">Welcome back. Here is your account overview.</p>
 </section>
 <section class="grid grid-cols-1 lg:grid-cols-2 gap-md">
 <div class="dash-card-balance-hero bento-card p-md flex flex-col justify-between hover:active-glow transition-all rounded">
 <div>
 <span class="font-label-md text-label-md dash-card-label uppercase tracking-wider">Total USD Balance</span>
-<h3 class="font-hanken font-extrabold text-headline-md dash-card-value mt-base">$<?php echo number_format((float) $userBalance, 0, '.', ','); ?></h3>
+<h3 class="font-hanken font-extrabold dash-card-value dash-fit-amount mt-base">$<?php echo number_format((float) $userBalance, 0, '.', ','); ?></h3>
 </div>
 <hr class="dash-card-divider border-t my-md">
 <div>
 <span class="font-label-md text-label-md dash-card-label uppercase tracking-wider">Total Profit</span>
-<h3 class="font-hanken font-extrabold text-headline-md dash-card-profit-value mt-base">+$<?php echo format_usd_amount($totalProfit); ?></h3>
+<h3 class="font-hanken font-extrabold dash-card-profit-value dash-fit-amount mt-base">+$<?php echo format_usd_amount($totalProfit); ?></h3>
 <p class="font-label-md text-[11px] dash-card-label opacity-80 mt-1">Settled plans only</p>
 <?php if ($growthPct > 0): ?>
 <div class="flex items-center gap-xs mt-sm text-[#9ee08a] bg-white/10 p-2 rounded w-fit">
@@ -132,7 +146,7 @@ $chartBtnIdle = 'px-3 py-1 font-label-md text-label-md hover:bg-white/50 rounded
 <a href="/dashboard/user/transactions" class="flex-1 dash-btn-outline border text-[12px] font-bold py-2 rounded-lg transition-colors text-center">Transactions</a>
 </div>
 </div>
-<div class="dash-card-light-green bento-card p-md flex flex-col justify-between hover:active-glow transition-all rounded">
+<div class="dash-card-light-green dash-card-capital bento-card p-md flex flex-col justify-between hover:active-glow transition-all rounded">
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-md h-full">
 <div class="space-y-md sm:pr-md">
 <div>
@@ -151,7 +165,7 @@ $chartBtnIdle = 'px-3 py-1 font-label-md text-label-md hover:bg-white/50 rounded
 <p class="font-label-md text-[11px] text-on-surface-variant mt-1">Last 24h: <span class="text-fidelity-green font-bold">+$<?php echo format_usd_amount($referralBonusLast24h); ?></span></p>
 </div>
 <a class="inline-flex items-center gap-1 font-label-md text-fidelity-green font-bold mt-md hover:underline" href="/dashboard/user/referrals">
-View Network Details
+View referrals
 <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
 </a>
 </div>
@@ -163,8 +177,8 @@ View Network Details
 <div class="bg-surface-container-lowest border border-surface-gray p-md relative overflow-hidden h-[450px] flex flex-col rounded">
 <div class="flex justify-between items-center mb-lg relative z-10 flex-wrap gap-3">
 <div>
-<h4 class="font-hanken font-bold text-headline-md text-on-surface">Market Engine Yield Analysis</h4>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Growth visualization for institutional nodes</p>
+<h4 class="font-hanken font-bold text-headline-md text-on-surface">Wallet activity</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Cumulative deposits minus withdrawals for the selected period</p>
 </div>
 <div class="flex bg-surface-container rounded-lg p-1 gap-1">
 <button type="button" data-period="1D" class="chart-filter-btn <?php echo $period === '1D' ? $chartBtnActive : $chartBtnIdle; ?>">1D</button>
@@ -199,12 +213,12 @@ if (!empty($chartData)) {
 <svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 100">
 <defs>
 <linearGradient id="chartGradient" x1="0%" x2="0%" y1="0%" y2="100%">
-<stop offset="0%" style="stop-color:#337722;stop-opacity:0.2"></stop>
-<stop offset="100%" style="stop-color:#337722;stop-opacity:0"></stop>
+<stop offset="0%" style="stop-color:var(--brand-button);stop-opacity:0.2"></stop>
+<stop offset="100%" style="stop-color:var(--brand-button);stop-opacity:0"></stop>
 </linearGradient>
 </defs>
 <path d="<?php echo htmlspecialchars($areaD); ?>" fill="url(#chartGradient)"></path>
-<path d="<?php echo htmlspecialchars($pathD); ?>" fill="none" stroke="#337722" stroke-width="2"></path>
+<path d="<?php echo htmlspecialchars($pathD); ?>" fill="none" stroke="var(--brand-button)" stroke-width="2"></path>
 </svg>
 <?php } else { ?>
 <div class="absolute inset-0 flex items-center justify-center text-on-surface-variant text-sm">No data available</div>
@@ -214,7 +228,7 @@ if (!empty($chartData)) {
 <?php if (!empty($chartData) && isset($dates)) { foreach ($dates as $d): ?><span><?php echo htmlspecialchars($d); ?></span><?php endforeach; } ?>
 </div>
 </div>
-<div class="absolute inset-0 opacity-5 pointer-events-none rounded" style="background-image: radial-gradient(#185e08 1px, transparent 1px); background-size: 20px 20px;"></div>
+<div class="absolute inset-0 opacity-5 pointer-events-none rounded" style="background-image: radial-gradient(var(--brand-primary) 1px, transparent 1px); background-size: 20px 20px;"></div>
 </div>
 <div class="grid grid-cols-2 gap-md">
 <div class="dash-card-light-green border border-surface-gray p-sm rounded-lg dash-insight-tile">
@@ -222,8 +236,8 @@ if (!empty($chartData)) {
 <span class="material-symbols-outlined text-fidelity-green">query_stats</span>
 </div>
 <div>
-<p class="font-label-md text-label-md text-on-surface-variant">Market Volatility Index</p>
-<p class="font-hanken font-bold text-body-lg text-on-surface">Low Risk Profile</p>
+<p class="font-label-md text-label-md text-on-surface-variant">Active plans</p>
+<p class="font-hanken font-bold text-body-lg text-on-surface"><?php echo (int) $activePlanCount; ?></p>
 </div>
 </div>
 <div class="dash-card-light-green border border-surface-gray p-sm rounded-lg dash-insight-tile">
@@ -231,8 +245,14 @@ if (!empty($chartData)) {
 <span class="material-symbols-outlined text-institutional-blue">security</span>
 </div>
 <div>
-<p class="font-label-md text-label-md text-on-surface-variant">Cold Wallet Status</p>
-<p class="font-hanken font-bold text-body-lg text-on-surface">99.8% Segregated</p>
+<p class="font-label-md text-label-md text-on-surface-variant">Identity verification</p>
+<p class="font-hanken font-bold text-body-lg text-on-surface"><?php
+    $kycStatus = $profileUser['kyc_status'] ?? 'none';
+    if ($kycStatus === 'verified') echo 'KYC verified';
+    elseif ($kycStatus === 'pending') echo 'KYC pending';
+    elseif ($kycStatus === 'rejected') echo 'KYC rejected';
+    else echo 'KYC not started';
+?></p>
 </div>
 </div>
 </div>
@@ -240,43 +260,35 @@ if (!empty($chartData)) {
 <div class="space-y-lg">
 <div class="bg-surface-container-lowest border border-surface-gray p-md rounded">
 <div class="flex justify-between items-center mb-md">
-<h4 class="font-hanken font-bold text-body-lg text-on-surface">Live Market Trades</h4>
-<span class="w-2 h-2 bg-error rounded-full animate-ping"></span>
+<h4 class="font-hanken font-bold text-body-lg text-on-surface">Recent activity</h4>
 </div>
-<?php if (!empty($showTradeTabs)): ?>
-<nav class="flex gap-3 overflow-x-auto dash-trade-tabs mb-sm" aria-label="Plan categories">
-<?php foreach ($activePlanTypesForTrades as $typeKey => $typeLabel): ?>
-<button type="button" class="dash-trade-tab shrink-0 pb-2 text-[11px] font-bold uppercase tracking-wide text-on-surface-variant border-b-2 border-transparent whitespace-nowrap<?php echo $typeKey === $defaultTradeTab ? ' is-active' : ''; ?>" data-trade-tab="<?php echo htmlspecialchars($typeKey); ?>"><?php echo htmlspecialchars($typeLabel); ?></button>
-<?php endforeach; ?>
-</nav>
-<?php endif; ?>
-<div class="space-y-sm" id="live-trades-panel">
+<div class="space-y-sm" id="recent-activity-panel">
 <?php
-$initialTradePlans = $plansByTypeForTrades[$defaultTradeTab] ?? ['Basic', 'Standard', 'Premium'];
-$tradeSamples = array_slice($initialTradePlans, 0, 3);
-foreach ($tradeSamples as $ti => $planName):
-    $isLong = ($ti % 2 === 0);
-    $tradeMins = max(1, ($ti + 1) * 3 + ($ti * 2));
-    $tradeAmountVal = max(0, (($ti + 1) * 47.5) + fmod(crc32($planName . (string) $ti), 200));
-    $tradeAmountStr = ($isLong ? '+' : '-') . '$' . number_format($tradeAmountVal, 2);
-    $color = ['orange', 'yellow', 'blue'][$ti] ?? 'gray';
+$txTypeLabels = ['referral_bonus' => 'Referral bonus', 'deposit_bonus' => 'Deposit bonus', 'profit_adjustment' => 'Profit adjustment', 'referral_bonus_adjustment' => 'Referral bonus adjustment'];
+foreach ($recentTransactions as $tx):
+    $txAmt = (float) ($tx['amount'] ?? 0);
+    if ($tx['type'] === 'profit_adjustment' || $tx['type'] === 'referral_bonus_adjustment') {
+        $isIncoming = $txAmt >= 0;
+    } else {
+        $isIncoming = in_array($tx['type'], ['deposit', 'payout', 'referral_bonus', 'deposit_bonus'], true);
+    }
+    $displayAmt = in_array($tx['type'], ['profit_adjustment', 'referral_bonus_adjustment'], true) ? abs($txAmt) : $txAmt;
+    $typeLabel = $txTypeLabels[$tx['type']] ?? ucfirst(str_replace('_', ' ', (string) $tx['type']));
 ?>
-<div class="live-trade-card flex items-center justify-between p-sm border-b border-surface-gray/50 hover:bg-surface-container-low transition-colors group">
-<div class="flex items-center gap-sm min-w-0">
-<div class="trade-icon-container w-8 h-8 rounded-full bg-<?php echo $color; ?>-500/10 flex items-center justify-center shrink-0">
-<span class="trade-icon material-symbols-outlined text-<?php echo $color; ?>-600 text-[14px]"><?php echo $isLong ? 'trending_up' : 'trending_down'; ?></span>
-</div>
+<div class="flex items-center justify-between p-sm border-b border-surface-gray/50">
 <div class="min-w-0">
-<p class="trade-pair font-label-md text-[12px] font-bold text-on-surface truncate"><?php echo htmlspecialchars($planName); ?></p>
-<span class="trade-time text-[10px] <?php echo $isLong ? 'text-fidelity-green' : 'text-error'; ?> font-medium uppercase tracking-tight"><?php echo $isLong ? 'Long Position' : 'Short Position'; ?> &middot; <?php echo (int) $tradeMins; ?>m ago</span>
+<p class="font-label-md text-[12px] font-bold text-on-surface truncate"><?php echo htmlspecialchars($typeLabel); ?></p>
+<span class="text-[10px] text-on-surface-variant uppercase tracking-tight"><?php echo htmlspecialchars($tx['status']); ?> · <?php echo date('M j, H:i', strtotime($tx['created_at'])); ?></span>
 </div>
-</div>
-<p class="live-trade-amount font-hanken font-bold <?php echo $isLong ? 'text-fidelity-green' : 'text-on-surface-variant'; ?> text-body-md shrink-0"><?php echo $tradeAmountStr; ?></p>
+<p class="font-hanken font-bold text-body-md shrink-0 <?php echo $isIncoming ? 'text-fidelity-green' : 'text-error'; ?>"><?php echo $isIncoming ? '+' : '-'; ?>$<?php echo format_usd_amount($displayAmt); ?></p>
 </div>
 <?php endforeach; ?>
+<?php if (empty($recentTransactions)): ?>
+<p class="text-sm text-on-surface-variant py-4 text-center">No transactions yet.</p>
+<?php endif; ?>
 </div>
 <a href="/dashboard/user/transactions" class="block w-full mt-md text-center font-label-md text-on-surface-variant hover:text-primary transition-colors py-2 border border-dashed border-surface-gray rounded">
-View Historical Nodes
+View transactions
 </a>
 </div>
 <div class="bg-surface-container-lowest border border-surface-gray p-md min-h-[250px] flex flex-col rounded">
@@ -286,7 +298,7 @@ View Historical Nodes
 <div class="w-16 h-16 bg-surface-container-high rounded-full flex items-center justify-center mb-md">
 <span class="material-symbols-outlined text-on-surface-variant opacity-40 text-4xl">inventory_2</span>
 </div>
-<p class="font-body-md text-body-md text-on-surface-variant">No active investments found on AI Core.</p>
+<p class="font-body-md text-body-md text-on-surface-variant">No active investments yet. Browse plans to get started.</p>
 </div>
 <a href="/dashboard/user/investment-plans" class="w-full mt-md bg-fidelity-green text-white font-bold py-sm rounded-lg shadow-md hover:translate-y-[-2px] transition-all duration-200 text-center block">
 Subscribe to New Investment Plan
@@ -303,7 +315,7 @@ Subscribe to New Investment Plan
 ?>
 <div class="p-sm rounded border border-surface-gray hover:border-fidelity-green/30 transition-all">
 <p class="font-bold text-on-surface text-sm truncate"><?php echo htmlspecialchars($inv['plan_name']); ?></p>
-<p class="text-xs text-on-surface-variant mb-2">$<?php echo format_usd_amount($inv['amount']); ?> &middot; +<?php echo number_format($avgYield, 1); ?>% ROI</p>
+<p class="text-xs text-on-surface-variant mb-2">$<?php echo format_usd_amount($inv['amount']); ?> &middot; +<?php echo number_format($avgYield, 1); ?>% daily ROI</p>
 <div class="w-full bg-surface-container-high h-1 rounded-full overflow-hidden">
 <div class="bg-fidelity-green h-full rounded-full" style="width:<?php echo min(100, $progress); ?>%"></div>
 </div>
@@ -324,102 +336,31 @@ Subscribe to New Investment Plan
 <script src="/js/crypto-prices.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    function fitDashAmounts() {
+        document.querySelectorAll('.dash-fit-amount').forEach(function (el) {
+            var max = 34;
+            var min = 16;
+            el.style.fontSize = max + 'px';
+            var size = max;
+            while (el.scrollWidth > el.clientWidth + 0.5 && size > min) {
+                size -= 0.5;
+                el.style.fontSize = size + 'px';
+            }
+        });
+    }
+    fitDashAmounts();
+    window.addEventListener('resize', fitDashAmounts);
+    if (window.ResizeObserver) {
+        document.querySelectorAll('.dash-card-balance-hero').forEach(function (card) {
+            new ResizeObserver(fitDashAmounts).observe(card);
+        });
+    }
+
     if (window.BloombitCryptoPrices) {
         window.BloombitCryptoPrices.init(['bitcoin'], {
             refreshInterval: 300000
         });
     }
-    
-    // Live AI Trades — plan names by category
-    var tradePlansByType = <?php echo json_encode($plansByTypeForTrades, JSON_UNESCAPED_UNICODE); ?>;
-    var tradeTypeLabels = <?php echo json_encode($activePlanTypesForTrades, JSON_UNESCAPED_UNICODE); ?>;
-    var activeTradeTab = <?php echo json_encode($defaultTradeTab); ?>;
-
-    function getTradePlanNames() {
-        var names = tradePlansByType[activeTradeTab] || [];
-        if (!names.length) {
-            names = ['Basic Plan', 'Growth Plan', 'Premium Plan'];
-        }
-        return names;
-    }
-
-    document.querySelectorAll('.dash-trade-tab').forEach(function(tab) {
-        tab.addEventListener('click', function () {
-            activeTradeTab = tab.getAttribute('data-trade-tab');
-            document.querySelectorAll('.dash-trade-tab').forEach(function (t) { t.classList.remove('is-active'); });
-            tab.classList.add('is-active');
-            document.querySelectorAll('.live-trade-card').forEach(function (card) { updateTrade(card); });
-        });
-    });
-
-    var tradeElements = document.querySelectorAll('.live-trade-amount');
-    var directions = ['Long', 'Short'];
-    
-    function animateTradeAmount(el) {
-        var current = parseFloat(el.textContent.replace(/[^0-9.-]/g, '')) || 0;
-        var isPositive = (el.textContent || '').indexOf('+') !== -1;
-        var change = (Math.random() * 200 - 100);
-        var newVal = Math.max(0, current + change);
-        var absVal = Math.abs(newVal);
-        
-        var colorClass = '';
-        if (absVal < 50) colorClass = 'text-error';
-        else if (absVal >= 100) colorClass = 'text-fidelity-green';
-        else colorClass = isPositive ? 'text-fidelity-green' : 'text-error';
-        
-        el.className = 'live-trade-amount font-hanken font-bold shrink-0 text-body-md ' + colorClass;
-        el.textContent = (newVal >= 0 ? '+' : '-') + '$' + absVal.toFixed(2);
-    }
-    
-    function updateTrade(el) {
-        if (!el) return;
-        var pairEl = el.querySelector('.trade-pair');
-        var timeEl = el.querySelector('.trade-time');
-        var iconEl = el.querySelector('.trade-icon');
-        var amountEl = el.querySelector('.live-trade-amount');
-        var iconContainer = el.querySelector('.trade-icon-container');
-        if (!pairEl || !timeEl || !iconEl || !iconContainer) return;
-        
-        var planNames = getTradePlanNames();
-        var planName = planNames[Math.floor(Math.random() * planNames.length)];
-        var direction = directions[Math.floor(Math.random() * directions.length)];
-        var isLong = direction === 'Long';
-        var mins = Math.floor(Math.random() * 30) + 1;
-        
-        pairEl.innerHTML = planName + ' <span class="' + (isLong ? 'text-fidelity-green' : 'text-error') + ' text-[10px] ml-1 uppercase">' + direction + ' Position</span>';
-        timeEl.textContent = mins + ' min' + (mins > 1 ? 's' : '') + ' ago';
-        
-        if (isLong) {
-            iconContainer.className = 'trade-icon-container w-8 h-8 rounded-full bg-fidelity-green/10 flex items-center justify-center shrink-0';
-            iconEl.className = 'trade-icon material-symbols-outlined text-fidelity-green text-[14px]';
-            iconEl.textContent = 'trending_up';
-        } else {
-            iconContainer.className = 'trade-icon-container w-8 h-8 rounded-full bg-error/10 flex items-center justify-center shrink-0';
-            iconEl.className = 'trade-icon material-symbols-outlined text-error text-[14px]';
-            iconEl.textContent = 'trending_down';
-        }
-        
-        if (amountEl) animateTradeAmount(amountEl);
-    }
-    
-    var tradeCards = document.querySelectorAll('.live-trade-card');
-    tradeCards.forEach(function(card, i) {
-        // GTranslate can rewrite DOM nodes; re-query by index each tick to avoid stale references.
-        setInterval(function () {
-            var cards = document.querySelectorAll('.live-trade-card');
-            var c = cards && cards.length > i ? cards[i] : null;
-            if (!c) return;
-            var amountEl = c.querySelector('.live-trade-amount');
-            if (amountEl) animateTradeAmount(amountEl);
-        }, 3000 + (i * 500));
-
-        setInterval(function () {
-            var cards = document.querySelectorAll('.live-trade-card');
-            var c = cards && cards.length > i ? cards[i] : null;
-            if (!c) return;
-            updateTrade(c);
-        }, 8000 + (i * 1000));
-    });
     
     // Chart filter buttons - AJAX
     var chartContainer = document.getElementById('performance-chart');
@@ -450,7 +391,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         var pathD = 'M' + points.join(' L');
         var areaD = pathD + ' L' + (count > 1 ? 100 : 50) + ',100 L0,100 Z';
-        chartContainer.innerHTML = '<div class="absolute inset-0 trading-graph-bg rounded-lg"></div><svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 100"><defs><linearGradient id="chartGradient" x1="0%" x2="0%" y1="0%" y2="100%"><stop offset="0%" style="stop-color:#337722;stop-opacity:0.2"></stop><stop offset="100%" style="stop-color:#337722;stop-opacity:0"></stop></linearGradient></defs><path d="' + areaD + '" fill="url(#chartGradient)"></path><path d="' + pathD + '" fill="none" stroke="#337722" stroke-width="2"></path></svg>';
+        chartContainer.innerHTML = '<div class="absolute inset-0 trading-graph-bg rounded-lg"></div><svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 100"><defs><linearGradient id="chartGradient" x1="0%" x2="0%" y1="0%" y2="100%"><stop offset="0%" style="stop-color:var(--brand-button);stop-opacity:0.2"></stop><stop offset="100%" style="stop-color:var(--brand-button);stop-opacity:0"></stop></linearGradient></defs><path d="' + areaD + '" fill="url(#chartGradient)"></path><path d="' + pathD + '" fill="none" stroke="var(--brand-button)" stroke-width="2"></path></svg>';
         if (chartDates) chartDates.innerHTML = dates.map(function(d){ return '<span>' + d + '</span>'; }).join('');
     }
     

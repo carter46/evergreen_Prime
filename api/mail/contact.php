@@ -36,7 +36,7 @@ try {
     require_once dirname(__DIR__, 2) . '/includes/email-templates/render.php';
     $mail = require dirname(__DIR__, 2) . '/includes/mailer.php';
     $config = include dirname(__DIR__, 2) . '/config.php';
-    $replyTo = get_site_setting('contact_email', $config['mail']['reply_to'] ?? 'support@bloombit.com') ?: ($config['mail']['reply_to'] ?? 'support@bloombit.com');
+    $replyTo = get_site_setting('contact_email', $config['mail']['reply_to'] ?? 'support@example.com') ?: ($config['mail']['reply_to'] ?? 'support@example.com');
     $brand = get_site_name();
 
     $mail->addAddress($replyTo);

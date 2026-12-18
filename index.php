@@ -11,14 +11,39 @@ $homeImage = static function (string $filename, ?string $fallback = null): strin
     if ($fallback !== null && is_file($dir . $fallback)) {
         return '/uploads/images/' . $fallback;
     }
+    if (is_file($dir . 'markets/placeholder.svg')) {
+        return '/uploads/images/markets/placeholder.svg';
+    }
     return '/uploads/images/' . $filename;
 };
 
-$heroSlides = [
+$heroDefaults = [
     $homeImage('hero_slide1.jpg', 'hero_slide2.jpg'),
     $homeImage('hero_slide2.jpg'),
     $homeImage('hero_slide3.jpg'),
 ];
+$heroSlides = [];
+for ($hi = 1; $hi <= 3; $hi++) {
+    $custom = trim((string) (get_site_setting('homepage_hero_slide_' . $hi, '') ?? ''));
+    if ($custom === '') {
+        $heroSlides[] = $heroDefaults[$hi - 1];
+        continue;
+    }
+    if (preg_match('#^https?://#i', $custom)) {
+        $heroSlides[] = $custom;
+        continue;
+    }
+    if (str_starts_with($custom, '/')) {
+        $localPath = __DIR__ . $custom;
+        if (is_file($localPath)) {
+            $heroSlides[] = $custom;
+            continue;
+        }
+    }
+    $heroSlides[] = $heroDefaults[$hi - 1];
+}
+$homepageYoutubeEnabled = get_site_setting('homepage_youtube_enabled', '0') === '1';
+$homepageYoutubeEmbed = $homepageYoutubeEnabled ? get_youtube_embed_url(get_site_setting('homepage_youtube_url', '')) : null;
 $accountTimelineImages = [
     'brokerage' => $homeImage('smart_2.jpg'),
     'retirement' => $homeImage('happy-couple-with-two-children.jpg'),
@@ -34,7 +59,7 @@ $expertiseImages = [
 $whyChooseImage = $homeImage('abou_us.jpg');
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html <?php echo brand_html_attrs(''); ?>>
 <head>
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
@@ -56,9 +81,9 @@ $whyChooseImage = $homeImage('abou_us.jpg');
   width: 14px;
   height: 14px;
   border-radius: 9999px;
-  background: #337722;
+  background: var(--brand-button);
   border: 3px solid #fff;
-  box-shadow: 0 0 0 2px #337722;
+  box-shadow: 0 0 0 2px var(--brand-button);
   transform: translateX(-50%);
   z-index: 1;
 }
@@ -75,7 +100,7 @@ $whyChooseImage = $homeImage('abou_us.jpg');
 }
 @media (max-width: 1023px) {
   .account-timeline__heading {
-    border-left: 4px solid #337722;
+    border-left: 4px solid var(--brand-button);
     padding-left: 1rem;
   }
 }
@@ -101,18 +126,30 @@ $whyChooseImage = $homeImage('abou_us.jpg');
 
 <!-- BEGIN: HeroSection -->
 <section class="hero-slider relative h-[280px] lg:h-auto overflow-hidden" aria-label="Featured highlights">
+<?php if ($homepageYoutubeEmbed):
+  $ytId = '';
+  if (preg_match('#/embed/([^?&/]+)#', $homepageYoutubeEmbed, $ym)) {
+      $ytId = $ym[1];
+  }
+  $ytSrc = $homepageYoutubeEmbed . '?autoplay=1&mute=1&controls=0&rel=0' . ($ytId !== '' ? '&loop=1&playlist=' . rawurlencode($ytId) : '');
+?>
+<div class="absolute inset-0 z-0">
+<iframe class="absolute inset-0 w-full h-full pointer-events-none scale-110" src="<?php echo htmlspecialchars($ytSrc); ?>" title="Homepage video" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>
+</div>
+<?php else: ?>
 <div class="absolute inset-0" aria-hidden="true">
 <?php foreach ($heroSlides as $i => $slide): ?>
 <div class="hero-slider__slide<?php echo $i === 0 ? ' is-active' : ''; ?>" style="background-image: url('<?php echo htmlspecialchars($slide); ?>');"></div>
 <?php endforeach; ?>
 </div>
-<div class="absolute inset-0 bg-black/20" aria-hidden="true"></div>
+<?php endif; ?>
+<div class="hero-dim absolute inset-0 bg-black/20" aria-hidden="true"></div>
 
 <!-- Desktop only: CTA overlays hero -->
 <div class="hidden lg:flex absolute inset-0 z-10 items-center">
 <div class="w-full mx-auto px-4 max-w-6xl">
-<div class="bg-white/95 p-10 max-w-lg shadow-xl">
-<h1 class="text-4xl mb-4 leading-tight">Invest today and plan for tomorrow</h1>
+<div class="brand-light bg-white/95 p-10 max-w-lg shadow-xl">
+<h1 class="text-4xl mb-4 leading-tight text-fidelityDark">Invest today and plan for tomorrow</h1>
 <p class="text-gray-600 mb-8">We can help you get started.</p>
 <div class="flex flex-row gap-4">
 <a class="bg-fidelityGreen text-white px-8 py-3 rounded-full font-bold text-center hover:bg-fidelityGreenHover transition-colors" href="/register">Open an account</a>
@@ -124,9 +161,9 @@ $whyChooseImage = $homeImage('abou_us.jpg');
 </section>
 
 <!-- Mobile only: CTA stands alone below hero image -->
-<section class="lg:hidden bg-white px-4 py-6" aria-label="Get started">
-<div class="max-w-lg mx-auto bg-white p-6 shadow-xl border border-gray-100 rounded-lg">
-<h1 class="text-3xl mb-3 leading-tight">Invest today and plan for tomorrow</h1>
+<section class="brand-light lg:hidden bg-white px-4 py-6" aria-label="Get started">
+<div class="brand-light max-w-lg mx-auto bg-white p-6 shadow-xl border border-gray-100 rounded-lg">
+<h1 class="text-3xl mb-3 leading-tight text-fidelityDark">Invest today and plan for tomorrow</h1>
 <p class="text-gray-600 mb-6">We can help you get started.</p>
 <div class="flex flex-col sm:flex-row gap-3">
 <a class="bg-fidelityGreen text-white px-8 py-3 rounded-full font-bold text-center hover:bg-fidelityGreenHover transition-colors" href="/register">Open an account</a>
@@ -137,7 +174,7 @@ $whyChooseImage = $homeImage('abou_us.jpg');
 <!-- END: HeroSection -->
 
 <!-- BEGIN: AccountTimelineSection -->
-<section class="py-16 lg:py-24 bg-white" id="account-selector">
+<section class="brand-light py-16 lg:py-24 bg-white" id="account-selector">
 <div class="mx-auto px-4 max-w-6xl">
 <div class="account-timeline relative">
 
@@ -240,7 +277,7 @@ $whyChooseImage = $homeImage('abou_us.jpg');
 </div>
 <div class="flex flex-wrap items-center gap-4">
 <a class="bg-fidelityGreen text-white px-8 py-3 rounded-full font-bold hover:bg-fidelityGreenHover" href="/register">Open an HSA</a>
-<a class="text-fidelityGreen font-bold hover:underline" href="#">Explore health savings</a>
+<a class="text-fidelityGreen font-bold hover:underline" href="/planning">Explore health savings</a>
 </div>
 </div>
 <div class="account-timeline__media order-1 lg:order-2 mb-8 lg:mb-0 lg:pl-10">
@@ -293,28 +330,27 @@ $whyChooseImage = $homeImage('abou_us.jpg');
 <!-- END: AccountTimelineSection -->
 
 <!-- BEGIN: PartnerSection -->
-<section class="py-0">
-<div class="mx-auto flex flex-col lg:flex-row bg-white max-w-6xl">
+<section class="home-section-partner py-16 lg:py-20">
+<div class="mx-auto flex flex-col lg:flex-row bg-white max-w-6xl overflow-hidden">
 <div class="lg:w-2/3">
 <img alt="Find a financial advisor" class="w-full h-full object-cover" src="<?php echo htmlspecialchars($partnerSectionImage); ?>">
 </div>
-<div class="lg:w-1/3 bg-gray-50 p-12 flex flex-col justify-center">
+<div class="partner-cta-panel lg:w-1/3 bg-gray-50 p-12 flex flex-col justify-center">
 <h2 class="text-3xl mb-6">A partner to help bring your plans to life</h2>
 <p class="text-gray-600 mb-8 text-lg">Collaborate with a dedicated <?php echo htmlspecialchars($siteName); ?> advisor to build a comprehensive wealth management strategy designed to help you meet your goals and evolving needs.</p>
-<a class="bg-fidelityGreen text-white px-8 py-3 rounded-full font-bold inline-block text-center hover:bg-fidelityGreenHover transition-colors w-max" href="#">Find an advisor</a>
+<a class="bg-fidelityGreen text-white px-8 py-3 rounded-full font-bold inline-block text-center hover:bg-fidelityGreenHover transition-colors w-max" href="/live_chat">Find an advisor</a>
 </div>
 </div>
 <div class="bg-gray-100 py-4 text-center">
 <p class="text-xs text-fidelityGray">
-        Review <?php echo htmlspecialchars($siteName); ?> Brokerage Services with <a class="text-blue-600 underline" href="#">FINRA's BrokerCheck</a> |
-        <a class="text-blue-600 underline" href="#">Regulatory summary of <?php echo htmlspecialchars($siteName); ?> services (PDF)</a>
+        Review <a class="text-on-surface underline" href="/legal_centre">risk disclosures and terms for <?php echo htmlspecialchars($siteName); ?> services</a>
 </p>
 </div>
 </section>
 <!-- END: PartnerSection -->
 
 <!-- BEGIN: ExpertiseGrid -->
-<section class="py-20 bg-gray-50">
+<section class="home-section-expertise py-20 bg-gray-50">
 <div class="mx-auto px-4 max-w-6xl">
 <h2 class="text-3xl mb-12 text-center">Expertise you can act on</h2>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -359,27 +395,27 @@ $whyChooseImage = $homeImage('abou_us.jpg');
 </section>
 <!-- END: ExpertiseGrid -->
 
-<!-- BEGIN: WhyChooseSection -->
-<section class="py-20 bg-white">
+<!-- BEGIN: WhyChooseSection (intentional light pocket for rhythm) -->
+<section class="home-section-why py-20 bg-white">
 <div class="mx-auto px-4 grid lg:grid-cols-2 gap-12 items-center max-w-6xl">
 <div>
-<h2 class="text-4xl mb-8">Why choose <?php echo htmlspecialchars($siteName); ?>?</h2>
+<h2 class="text-4xl mb-8 text-fidelityDark">Why choose <?php echo htmlspecialchars($siteName); ?>?</h2>
 <p class="text-lg text-gray-600 mb-8">Our objective insights and disciplined approach have helped generations of customers through all kinds of markets.</p>
 <ul class="space-y-4">
 <li class="flex items-start">
-<div class="h-2 w-2 rounded-full bg-fidelityGreen mt-2 mr-3"></div>
+<div class="h-2 w-2 rounded-full bg-fidelityGreen mt-2 mr-3 shrink-0"></div>
 <p class="text-gray-700 font-bold">A clear, straightforward experience</p>
 </li>
 <li class="flex items-start">
-<div class="h-2 w-2 rounded-full bg-fidelityGreen mt-2 mr-3"></div>
+<div class="h-2 w-2 rounded-full bg-fidelityGreen mt-2 mr-3 shrink-0"></div>
 <p class="text-gray-700 font-bold">Guidance as life changes</p>
 </li>
 <li class="flex items-start">
-<div class="h-2 w-2 rounded-full bg-fidelityGreen mt-2 mr-3"></div>
+<div class="h-2 w-2 rounded-full bg-fidelityGreen mt-2 mr-3 shrink-0"></div>
 <p class="text-gray-700 font-bold">A wider range of integrated tools and products</p>
 </li>
 <li class="flex items-start">
-<div class="h-2 w-2 rounded-full bg-fidelityGreen mt-2 mr-3"></div>
+<div class="h-2 w-2 rounded-full bg-fidelityGreen mt-2 mr-3 shrink-0"></div>
 <p class="text-gray-700 font-bold">Value and transparency at every step</p>
 </li>
 </ul>

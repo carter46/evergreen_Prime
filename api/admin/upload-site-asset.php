@@ -21,8 +21,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_FILES['file']['tmp_name']))
 }
 
 $type = trim($_POST['type'] ?? 'logo');
-if (!in_array($type, ['logo', 'favicon', 'modal_image', 'header_image'], true)) {
-    $type = 'logo';
+$allowedTypes = ['logo', 'favicon', 'modal_image', 'header_image', 'founder_image', 'hero_slide_1', 'hero_slide_2', 'hero_slide_3'];
+if (!in_array($type, $allowedTypes, true)) {
+    http_response_code(400);
+    echo json_encode(['success' => false, 'error' => 'Invalid upload type']);
+    exit;
 }
 
 $file = $_FILES['file'];
@@ -48,16 +51,31 @@ if (!move_uploaded_file($file['tmp_name'], $baseDir . '/' . $filename)) {
 
 $url = '/uploads/site/' . $filename;
 
-try {
-    $pdo = require dirname(__DIR__, 2) . '/includes/db.php';
-    $keyMap = ['logo' => 'site_logo', 'favicon' => 'site_favicon', 'modal_image' => 'homepage_modal_image', 'header_image' => 'header_image'];
-    $key = $keyMap[$type] ?? 'site_logo';
-    $stmt = $pdo->prepare('INSERT INTO site_settings (`key`, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value)');
-    $stmt->execute([$key, $url]);
-} catch (Throwable $e) {
-    http_response_code(500);
-    echo json_encode(['success' => false, 'error' => 'Failed to save setting']);
-    exit;
+// Hero slides are persisted by the branding Save/Clear flow so a late upload
+// cannot overwrite a Clear that already ran.
+$heroTypes = ['hero_slide_1', 'hero_slide_2', 'hero_slide_3'];
+$keyMap = [
+    'logo' => 'site_logo',
+    'favicon' => 'site_favicon',
+    'modal_image' => 'homepage_modal_image',
+    'header_image' => 'header_image',
+    'founder_image' => 'about_founder_image',
+    'hero_slide_1' => 'homepage_hero_slide_1',
+    'hero_slide_2' => 'homepage_hero_slide_2',
+    'hero_slide_3' => 'homepage_hero_slide_3',
+];
+$key = $keyMap[$type] ?? 'site_logo';
+
+if (!in_array($type, $heroTypes, true)) {
+    try {
+        $pdo = require dirname(__DIR__, 2) . '/includes/db.php';
+        $stmt = $pdo->prepare('INSERT INTO site_settings (`key`, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value)');
+        $stmt->execute([$key, $url]);
+    } catch (Throwable $e) {
+        http_response_code(500);
+        echo json_encode(['success' => false, 'error' => 'Failed to save setting']);
+        exit;
+    }
 }
 
 echo json_encode(['success' => true, 'data' => ['url' => $url, 'key' => $key]]);

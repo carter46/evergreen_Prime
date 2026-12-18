@@ -1,7 +1,22 @@
 <?php
 /**
- * Bloombit - Helper Functions
+ * Evergreen Prime - Helper Functions
  */
+
+require_once __DIR__ . '/session-bootstrap.php';
+require_once __DIR__ . '/icons.php';
+require_once __DIR__ . '/brand-themes.php';
+
+// Convert Material Icon font spans to inline SVGs in final HTML (no Google font dependency).
+if (PHP_SAPI !== 'cli' && !defined('EVERGREEN_ICON_OB')) {
+    define('EVERGREEN_ICON_OB', true);
+    ob_start(static function (string $html): string {
+        if ($html === '' || (!str_contains($html, 'material-symbols') && !str_contains($html, 'material-icons'))) {
+            return $html;
+        }
+        return evergreen_rewrite_material_icons($html);
+    });
+}
 
 /**
  * Get a site setting from DB. Falls back to config or default.
@@ -27,8 +42,14 @@ function get_site_setting(string $key, ?string $default = null): ?string {
  * Get site name - from DB, config, or default.
  */
 function get_site_name(): string {
-    $config = include dirname(__DIR__) . '/config.php';
-    return get_site_setting('site_name') ?? $config['site']['name'] ?? 'Site';
+    static $configName = null;
+    if ($configName === null) {
+        ob_start();
+        $config = include dirname(__DIR__) . '/config.php';
+        ob_end_clean();
+        $configName = is_array($config) ? (string) ($config['site']['name'] ?? 'Site') : 'Site';
+    }
+    return get_site_setting('site_name') ?? $configName;
 }
 
 /**
@@ -72,7 +93,9 @@ function get_youtube_embed_url(?string $url): ?string {
     if (empty($url) || !is_string($url)) return null;
     $url = trim($url);
     $id = null;
-    if (preg_match('#(?:youtube\.com/watch\?v=|youtu\.be/)([a-zA-Z0-9_-]{11})#', $url, $m)) {
+    if (preg_match('~(?:youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/|v/)|youtu\.be/)([a-zA-Z0-9_-]{11})~i', $url, $m)) {
+        $id = $m[1];
+    } elseif (preg_match('~(?:m\.)?youtube\.com/watch\?(?:.*&)?v=([a-zA-Z0-9_-]{11})~i', $url, $m)) {
         $id = $m[1];
     }
     return $id ? 'https://www.youtube.com/embed/' . $id : null;
@@ -110,9 +133,9 @@ function time_ago(string $datetime): string {
     $ts = strtotime($datetime);
     $diff = time() - $ts;
     if ($diff < 60) return 'Just now';
-    if ($diff < 3600) return floor($diff / 60) . ' minutes ago';
-    if ($diff < 86400) return floor($diff / 3600) . ' hours ago';
-    if ($diff < 604800) return floor($diff / 86400) . ' days ago';
+    if ($diff < 3600) { $n = (int) floor($diff / 60); return $n . ' minute' . ($n === 1 ? '' : 's') . ' ago'; }
+    if ($diff < 86400) { $n = (int) floor($diff / 3600); return $n . ' hour' . ($n === 1 ? '' : 's') . ' ago'; }
+    if ($diff < 604800) { $n = (int) floor($diff / 86400); return $n . ' day' . ($n === 1 ? '' : 's') . ' ago'; }
     return date('M j, Y', $ts);
 }
 
@@ -121,8 +144,8 @@ function time_ago(string $datetime): string {
  * Returns null if not logged in or user not found.
  */
 function get_current_user_data(): ?array {
-    if (session_status() === PHP_SESSION_NONE) session_start();
-    if (!isset($_SESSION['user_id'])) return null;
+    require_once __DIR__ . '/session-bootstrap.php';
+    if (session_status() !== PHP_SESSION_ACTIVE || !isset($_SESSION['user_id'])) return null;
     static $cache = null;
     if ($cache !== null) return $cache;
     try {
@@ -642,7 +665,8 @@ function output_pwa_head_tags(): void {
     $shortName = htmlspecialchars(get_pwa_short_name());
     $icon180 = htmlspecialchars(get_pwa_icon_url(180));
     echo '<link rel="manifest" href="/manifest.webmanifest"/>' . "\n";
-    echo '<meta name="theme-color" content="#ffc35c"/>' . "\n";
+    $themeColor = function_exists('get_brand_button_color') ? get_brand_button_color() : '#337722';
+    echo '<meta name="theme-color" content="' . htmlspecialchars($themeColor) . '"/>' . "\n";
     echo '<meta name="mobile-web-app-capable" content="yes"/>' . "\n";
     echo '<meta name="apple-mobile-web-app-capable" content="yes"/>' . "\n";
     echo '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>' . "\n";

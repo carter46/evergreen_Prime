@@ -12,12 +12,13 @@ require_once __DIR__ . '/../../includes/dashboard/admin-layout-start.php';
 .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
 .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
 .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; }
-.material-symbols-outlined { font-size: 24px; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; }
+.icon { width: 24px; height: 24px; }
 .pm-type-btn { transition: all 0.15s ease; }
 .pm-type-btn:hover { border-color: rgb(var(--primary) / 0.5); background: rgb(var(--primary) / 0.05); }
 .pm-type-btn.selected { border-color: rgb(var(--primary)); background: rgb(var(--primary) / 0.1); }
 .pm-tab { transition: all 0.15s ease; }
 .pm-tab.active { background: white; color: #18181b; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+html[data-brand="mono"] .admin-dashboard .pm-tab.active { background: #2F2F2F; color: #ffffff; box-shadow: none; }
 .dark .pm-tab.active { background: #27272a; color: #fafafa; }
 .pm-methods-card { overflow: visible; }
 .pm-methods-table-wrap { overflow-x: auto; overflow-y: visible; }
@@ -182,17 +183,16 @@ include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
 <label class="block text-sm font-medium mb-2">Card Number <span class="text-red-500">*</span></label>
 <input type="text" id="method-card-number" inputmode="numeric" class="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-3 py-2 font-mono text-sm" placeholder="4111 1111 1111 1111"/>
 </div>
-<div class="grid grid-cols-2 gap-3">
 <div>
 <label class="block text-sm font-medium mb-2">Expiry</label>
 <input type="text" id="method-card-expiry" class="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-3 py-2" placeholder="MM/YY"/>
 </div>
-<div>
-<label class="block text-sm font-medium mb-2">CVC</label>
-<input type="text" id="method-card-cvc" inputmode="numeric" class="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-3 py-2" placeholder="123"/>
 </div>
-</div>
-</div>
+
+<label class="flex items-center gap-2 pt-2 cursor-pointer">
+<input type="checkbox" id="method-enabled" class="rounded border-slate-300 text-primary focus:ring-primary" checked/>
+<span class="text-sm font-medium">Enabled for user deposits / withdrawals</span>
+</label>
 
 <div class="flex gap-3 pt-4 border-t border-slate-200 dark:border-zinc-800">
 <button type="button" id="method-form-back" class="px-4 py-2 border border-slate-200 dark:border-zinc-700 rounded-lg font-medium hover:bg-slate-50 dark:hover:bg-zinc-800">Back</button>
@@ -364,14 +364,16 @@ function renderCryptoTable(methods) {
     var logo = safeLogo(m.logo);
     var icon = logo || '<span class="material-symbols-outlined text-slate-400 text-xl">currency_bitcoin</span>';
     var name = (m.display_name || m.symbol || '') + ' (' + (m.symbol || '') + ')';
+    var status = m.enabled ? '<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Enabled</span>' : '<span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Disabled</span>';
     return '<tr class="hover:bg-slate-50 dark:hover:bg-zinc-800/50">' +
       '<td class="px-4 sm:px-6 py-3 text-sm">' + m.id + '</td>' +
       '<td class="px-4 sm:px-6 py-3 text-sm"><div class="flex items-center gap-3">' + icon + '<span class="font-semibold">' + escapeHtml(name) + '</span></div></td>' +
       '<td class="px-4 sm:px-6 py-3 text-sm max-w-md"><span class="font-mono text-xs break-all">' + escapeHtml(m.wallet_address || m.address || '') + '</span></td>' +
+      '<td class="px-4 sm:px-6 py-3 text-sm">' + status + '</td>' +
       '<td class="px-4 sm:px-6 py-3 text-right">' + actionsCell(m.id) + '</td>' +
     '</tr>';
   }).join('');
-  c.innerHTML = '<div class="pm-methods-table-wrap"><table class="w-full text-left"><thead class="bg-slate-50 dark:bg-zinc-800"><tr><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500">ID</th><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500">Coin</th><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500">Wallet Address</th><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500 text-right">Actions</th></tr></thead><tbody class="divide-y divide-slate-200 dark:divide-zinc-800">' + rows + '</tbody></table></div>';
+  c.innerHTML = '<div class="pm-methods-table-wrap"><table class="w-full text-left"><thead class="bg-slate-50 dark:bg-zinc-800"><tr><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500">ID</th><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500">Coin</th><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500">Wallet Address</th><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500">Status</th><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500 text-right">Actions</th></tr></thead><tbody class="divide-y divide-slate-200 dark:divide-zinc-800">' + rows + '</tbody></table></div>';
   bindTableActions(c);
 }
 
@@ -385,14 +387,16 @@ function renderBankTable(methods) {
   var rows = methods.map(function(m){
     var name = m.label || m.bank_name || 'Bank Transfer';
     var summary = methodSummary(m);
+    var status = m.enabled ? '<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Enabled</span>' : '<span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Disabled</span>';
     return '<tr class="hover:bg-slate-50 dark:hover:bg-zinc-800/50">' +
       '<td class="px-4 sm:px-6 py-3 text-sm">' + m.id + '</td>' +
       '<td class="px-4 sm:px-6 py-3 text-sm font-semibold">' + escapeHtml(name) + '</td>' +
       '<td class="px-4 sm:px-6 py-3 text-sm max-w-md">' + summary + '</td>' +
+      '<td class="px-4 sm:px-6 py-3 text-sm">' + status + '</td>' +
       '<td class="px-4 sm:px-6 py-3 text-right">' + actionsCell(m.id) + '</td>' +
     '</tr>';
   }).join('');
-  c.innerHTML = '<div class="pm-methods-table-wrap"><table class="w-full text-left"><thead class="bg-slate-50 dark:bg-zinc-800"><tr><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500">ID</th><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500">Label</th><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500">Bank Details</th><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500 text-right">Actions</th></tr></thead><tbody class="divide-y divide-slate-200 dark:divide-zinc-800">' + rows + '</tbody></table></div>';
+  c.innerHTML = '<div class="pm-methods-table-wrap"><table class="w-full text-left"><thead class="bg-slate-50 dark:bg-zinc-800"><tr><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500">ID</th><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500">Label</th><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500">Bank Details</th><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500">Status</th><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500 text-right">Actions</th></tr></thead><tbody class="divide-y divide-slate-200 dark:divide-zinc-800">' + rows + '</tbody></table></div>';
   bindTableActions(c);
 }
 
@@ -406,14 +410,16 @@ function renderCardTable(methods) {
   var rows = methods.map(function(m){
     var name = m.label || ((m.card_brand || 'card').toUpperCase() + ' Card');
     var summary = methodSummary(m);
+    var status = m.enabled ? '<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Enabled</span>' : '<span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Disabled</span>';
     return '<tr class="hover:bg-slate-50 dark:hover:bg-zinc-800/50">' +
       '<td class="px-4 sm:px-6 py-3 text-sm">' + m.id + '</td>' +
       '<td class="px-4 sm:px-6 py-3 text-sm font-semibold">' + escapeHtml(name) + '</td>' +
       '<td class="px-4 sm:px-6 py-3 text-sm max-w-md">' + summary + '</td>' +
+      '<td class="px-4 sm:px-6 py-3 text-sm">' + status + '</td>' +
       '<td class="px-4 sm:px-6 py-3 text-right">' + actionsCell(m.id) + '</td>' +
     '</tr>';
   }).join('');
-  c.innerHTML = '<div class="pm-methods-table-wrap"><table class="w-full text-left"><thead class="bg-slate-50 dark:bg-zinc-800"><tr><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500">ID</th><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500">Label</th><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500">Card Details</th><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500 text-right">Actions</th></tr></thead><tbody class="divide-y divide-slate-200 dark:divide-zinc-800">' + rows + '</tbody></table></div>';
+  c.innerHTML = '<div class="pm-methods-table-wrap"><table class="w-full text-left"><thead class="bg-slate-50 dark:bg-zinc-800"><tr><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500">ID</th><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500">Label</th><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500">Card Details</th><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500">Status</th><th class="px-4 sm:px-6 py-3 text-xs font-bold uppercase text-slate-500 text-right">Actions</th></tr></thead><tbody class="divide-y divide-slate-200 dark:divide-zinc-800">' + rows + '</tbody></table></div>';
   bindTableActions(c);
 }
 
@@ -472,14 +478,18 @@ function populateCryptoCoins(currentCoinId) {
 }
 
 function clearFormFields() {
-  ['method-wallet-address','method-bank-label','method-bank-name','method-account-name','method-account-number','method-routing-number','method-swift-code','method-iban','method-bank-branch','method-bank-address','method-bank-notes','method-card-label','method-card-holder','method-card-number','method-card-expiry','method-card-cvc'].forEach(function(id){
+  ['method-wallet-address','method-bank-label','method-bank-name','method-account-name','method-account-number','method-routing-number','method-swift-code','method-iban','method-bank-branch','method-bank-address','method-bank-notes','method-card-label','method-card-holder','method-card-number','method-card-expiry'].forEach(function(id){
     var el = document.getElementById(id);
     if (el) el.value = '';
   });
   document.getElementById('method-card-brand').value = '';
+  var en = document.getElementById('method-enabled');
+  if (en) en.checked = true;
 }
 
 function fillFormFromMethod(m) {
+  var en = document.getElementById('method-enabled');
+  if (en) en.checked = !!m.enabled;
   if (m.method_type === 'crypto') {
     populateCryptoCoins(m.coin_id);
     document.getElementById('method-wallet-address').value = m.wallet_address || m.address || '';
@@ -500,7 +510,6 @@ function fillFormFromMethod(m) {
     document.getElementById('method-card-holder').value = m.card_holder_name || '';
     document.getElementById('method-card-number').value = m.card_number || '';
     document.getElementById('method-card-expiry').value = m.card_expiry || '';
-    document.getElementById('method-card-cvc').value = m.card_cvc || '';
   }
 }
 
@@ -557,11 +566,17 @@ function openEdit(id) {
 function buildPayload() {
   var type = editingId ? (allMethods.find(function(m){ return m.id === editingId; }) || {}).method_type : selectedType;
   if (!type) return null;
-  var payload = { method_type: type };
+  var payload = {
+    method_type: type,
+    enabled: document.getElementById('method-enabled') ? document.getElementById('method-enabled').checked : true
+  };
   if (type === 'crypto') {
     payload.coin_id = parseInt(document.getElementById('method-coin-id').value, 10);
     payload.wallet_address = document.getElementById('method-wallet-address').value.trim();
     if (!payload.coin_id || !payload.wallet_address) return { error: 'Coin and wallet address are required' };
+    if (payload.enabled && /^REPLACE_WITH_/i.test(payload.wallet_address)) {
+      return { error: 'Replace the placeholder wallet address before enabling' };
+    }
   } else if (type === 'bank') {
     payload.label = document.getElementById('method-bank-label').value.trim();
     payload.bank_name = document.getElementById('method-bank-name').value.trim();
@@ -580,7 +595,6 @@ function buildPayload() {
     payload.card_holder_name = document.getElementById('method-card-holder').value.trim();
     payload.card_number = document.getElementById('method-card-number').value.trim();
     payload.card_expiry = document.getElementById('method-card-expiry').value.trim();
-    payload.card_cvc = document.getElementById('method-card-cvc').value.trim();
     if (!payload.card_brand || !payload.card_number) return { error: 'Card brand and number are required' };
   }
   return payload;

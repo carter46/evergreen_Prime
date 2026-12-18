@@ -703,11 +703,23 @@
             let inp = wrap.querySelector('input[type="password"]') || wrap.querySelector('input[type="text"]') || wrap.querySelector('input');
             if (!inp) inp = btn.previousElementSibling;
             if (!inp || inp.tagName !== 'INPUT') return;
-            const icon = btn.querySelector('.material-icons, .material-symbols-outlined, [class*="material"]');
-            const iconEl = icon || btn;
+            const icon = btn.querySelector('.icon, .material-icons, .material-symbols-outlined, svg.icon, [class*="material"]');
             const isHidden = inp.type === 'password';
             inp.type = isHidden ? 'text' : 'password';
-            iconEl.textContent = isHidden ? 'visibility_off' : 'visibility';
+            const nextName = isHidden ? 'visibility_off' : 'visibility';
+            if (icon && window.EvergreenIcons) {
+                const extra = (icon.getAttribute('class') || '')
+                    .replace(/\bicon\b/g, '')
+                    .replace(/\bmaterial-symbols-outlined\b/g, '')
+                    .replace(/\bmaterial-icons(-round)?\b/g, '')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                const wrap = document.createElement('span');
+                wrap.innerHTML = window.EvergreenIcons.iconSvg(nextName, extra);
+                if (wrap.firstChild && icon.parentNode) icon.parentNode.replaceChild(wrap.firstChild, icon);
+            } else if (icon) {
+                icon.textContent = nextName;
+            }
         }, true);
     }
 

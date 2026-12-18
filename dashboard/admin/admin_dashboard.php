@@ -19,7 +19,7 @@ $recentActivity = [];
 
 try {
     $pdo = require __DIR__ . '/../../includes/db.php';
-    $totalUsers = (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
+    $totalUsers = (int) $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'user'")->fetchColumn();
     $totalEarnings = (float) get_platform_total_profit($pdo);
     $activeInv = (int) $pdo->query("SELECT COUNT(*) FROM user_investments WHERE status = 'active'")->fetchColumn();
     $stmt = $pdo->query("SELECT COUNT(*), COALESCE(SUM(amount), 0) FROM transactions WHERE type = 'deposit' AND status = 'pending'");
@@ -77,6 +77,17 @@ foreach ($planDist as $p) {
     }
 }
 
+$avgPlanRoi = 0.0;
+$earningsPaused = get_site_setting('earnings_paused', '0') === '1';
+$distributionInterval = get_site_setting('distribution_interval', 'daily');
+try {
+    if (!isset($pdo)) {
+        $pdo = require __DIR__ . '/../../includes/db.php';
+    }
+    $avgRow = $pdo->query('SELECT AVG(yield_min) AS avg_yield FROM plans WHERE enabled = 1')->fetch(PDO::FETCH_ASSOC);
+    $avgPlanRoi = $avgRow && $avgRow['avg_yield'] !== null ? (float) $avgRow['avg_yield'] : 0.0;
+} catch (Throwable $e) {}
+
 $adminPendingNotifCount = $pendingDepositsCount + $pendingWithdrawalsCount;
 
 $coinDot = function (string $currency): string {
@@ -88,38 +99,36 @@ $coinDot = function (string $currency): string {
 };
 
 require_once __DIR__ . '/../../includes/dashboard/admin-layout-start.php';
-$pageHeading = 'Mission Control';
-$pageSubtitle = 'Real-time institutional oversight and system orchestration.';
+$pageHeading = 'Command Center';
+$pageSubtitle = 'Live account, investment, and transaction oversight.';
 include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
 ?>
 
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-gutter mb-8 md:mb-10">
-<div class="glass-panel p-6 rounded-xl flex flex-col justify-between">
+<div class="glass-panel dash-card-accent p-6 rounded-xl flex flex-col justify-between">
 <div class="flex justify-between items-start">
 <p class="font-label-xs text-label-xs text-on-surface-variant">TOTAL USERS</p>
-<span class="text-success text-[10px] font-bold flex items-center gap-1">
-<span class="material-symbols-outlined text-xs">trending_up</span> +12%
-</span>
+<span class="material-symbols-outlined text-on-surface-variant text-lg">group</span>
 </div>
 <div class="mt-4">
 <h3 class="text-base lg:text-lg font-bold tracking-tight text-text-primary break-all"><?php echo number_format($totalUsers); ?></h3>
-<p class="text-xs text-on-surface-variant/60 mt-1">Global Active Accounts</p>
+<p class="text-xs text-on-surface-variant/60 mt-1">Client accounts</p>
 </div>
 </div>
-<div class="glass-panel p-6 rounded-xl flex flex-col justify-between border-l-2 border-l-primary-container">
+<div class="glass-panel dash-card-accent p-6 rounded-xl flex flex-col justify-between border-l-2 border-l-primary-container">
 <div class="flex justify-between items-start">
 <p class="font-label-xs text-label-xs text-on-surface-variant">TOTAL EARNINGS</p>
 <span class="material-symbols-outlined text-primary-container text-lg">payments</span>
 </div>
 <div class="mt-4">
 <h3 class="text-base lg:text-lg font-bold tracking-tight text-text-primary break-all">$<?php echo format_usd_amount($totalEarnings); ?></h3>
-<p class="text-xs text-on-surface-variant/60 mt-1">Platform Revenue Flow</p>
+<p class="text-xs text-on-surface-variant/60 mt-1">Client payouts credited</p>
 </div>
 </div>
 <div class="glass-panel p-6 rounded-xl flex flex-col justify-between">
 <div class="flex justify-between items-start">
 <p class="font-label-xs text-label-xs text-on-surface-variant">ACTIVE INVESTMENTS</p>
-<span class="text-on-surface-variant text-[10px] font-bold uppercase">Stable</span>
+<span class="text-on-surface-variant text-[10px] font-bold uppercase whitespace-nowrap">Live</span>
 </div>
 <div class="mt-4">
 <h3 class="text-base lg:text-lg font-bold tracking-tight text-text-primary"><?php echo number_format($activeInv); ?></h3>
@@ -180,16 +189,16 @@ include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
 <div class="w-16 h-16 rounded-full bg-primary-container/10 border border-primary-container/30 flex items-center justify-center mb-6 z-10">
 <span class="material-symbols-outlined text-primary-container text-3xl" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
 </div>
-<h4 class="font-headline-md text-headline-md text-text-primary z-10">AI Bot Performance</h4>
-<p class="text-on-surface-variant text-sm mt-2 mb-6 z-10">Active Neural Network Arbitrage</p>
+<h4 class="font-headline-md text-headline-md text-text-primary z-10">Earnings Engine</h4>
+<p class="text-on-surface-variant text-sm mt-2 mb-6 z-10"><?php echo $earningsPaused ? 'Distribution is paused' : 'Distribution is active'; ?> · <a href="/dashboard/admin/ai-config" class="text-primary-container hover:underline">Configure</a></p>
 <div class="z-10">
-<span class="font-display text-4xl text-primary-container">2.4%</span>
-<p class="font-label-sm text-label-sm text-success mt-1 tracking-widest">AVG. DAILY ROI</p>
+<span class="font-display text-4xl text-primary-container"><?php echo number_format($avgPlanRoi, 1); ?>%</span>
+<p class="font-label-sm text-label-sm text-success mt-1 tracking-widest">AVG. PLAN ROI</p>
 </div>
 <div class="mt-8 pt-6 border-t border-low w-full z-10">
 <div class="flex justify-between text-xs font-bold">
-<span class="text-on-surface-variant">UPTIME</span>
-<span class="text-primary-container">99.98%</span>
+<span class="text-on-surface-variant">INTERVAL</span>
+<span class="text-primary-container uppercase"><?php echo htmlspecialchars($distributionInterval); ?></span>
 </div>
 </div>
 </div>
@@ -317,11 +326,6 @@ View System Log
 </div>
 </div>
 </div>
-
-<a href="/dashboard/admin/transactions" class="fixed bottom-8 right-8 w-14 h-14 bg-primary-container text-on-primary rounded-full shadow-lg shadow-primary-container/20 flex items-center justify-center hover:scale-105 active:scale-95 transition-all z-[100] group" title="Quick transactions">
-<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">add</span>
-<span class="absolute right-16 bg-surface-container-high text-on-surface px-4 py-2 rounded text-xs font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity border border-low pointer-events-none hidden md:block">Review Transactions</span>
-</a>
 
 <?php require_once __DIR__ . '/../../includes/dashboard/admin-layout-end.php'; ?>
 <?php require_once __DIR__ . '/../../includes/app-script.php'; ?>

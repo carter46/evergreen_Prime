@@ -55,15 +55,15 @@ $mobileNavClass = function ($page) use ($current) {
 <script type="application/json" id="marketing-search-index"><?php echo json_encode(get_marketing_search_index(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?></script>
 <!-- BEGIN: UtilityHeader -->
 <div id="utility-header" class="bg-white border-b border-gray-200">
-<div class="mx-auto px-4 flex justify-between items-center h-12 max-w-6xl">
-<a href="/" class="flex-shrink-0 flex items-center">
+<div class="mx-auto px-4 flex justify-between items-center min-h-12 py-2 max-w-6xl gap-3">
+<a href="/" class="flex-shrink-0 flex items-center min-w-0">
 <?php if (!empty($siteLogo)): ?>
-<img alt="<?php echo htmlspecialchars($siteName); ?>" class="h-7 max-w-[180px] object-contain" src="<?php echo htmlspecialchars($siteLogo); ?>">
+<img alt="<?php echo htmlspecialchars($siteName); ?>" class="h-7 max-w-[140px] sm:max-w-[180px] object-contain" src="<?php echo htmlspecialchars($siteLogo); ?>">
 <?php else: ?>
-<span class="text-fidelityGreen font-bold text-lg tracking-tight"><?php echo htmlspecialchars($siteName); ?></span>
+<span class="text-fidelityGreen font-bold text-base sm:text-lg tracking-tight truncate max-w-[40vw]"><?php echo htmlspecialchars($siteName); ?></span>
 <?php endif; ?>
 </a>
-<div class="flex items-center flex-wrap justify-end gap-x-6 gap-y-1 text-xs text-fidelityGray">
+<div class="flex items-center flex-wrap justify-end gap-x-3 sm:gap-x-6 gap-y-1 text-xs text-fidelityGray shrink-0">
 <a class="hidden lg:inline hover:underline" href="/help_centre">Customer Service</a>
 <a class="hidden lg:inline hover:underline" href="/live_chat"><?php echo htmlspecialchars($siteName); ?> Assistant</a>
 <?php if ($isLoggedIn): ?>
@@ -83,11 +83,12 @@ $mobileNavClass = function ($page) use ($current) {
 <button type="button" id="marketing-sidebar-toggle" class="lg:hidden shrink-0 w-10 h-10 flex items-center justify-center rounded-lg text-white hover:bg-white/10 transition-colors" aria-label="Open menu" aria-expanded="false" aria-controls="marketing-sidebar">
 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
 </button>
-<nav class="hidden lg:flex flex-1 items-center justify-start gap-10 fidelity-nav-text text-white min-w-0">
+<nav class="hidden lg:flex flex-1 items-center justify-start gap-8 xl:gap-10 fidelity-nav-text text-white min-w-0">
 <a class="<?php echo $navClass('home'); ?>" href="/">Home</a>
+<a class="<?php echo $navClass('about_us'); ?>" href="/about_us">About</a>
 <a class="<?php echo $navClass('investing'); ?>" href="/investing">Investing</a>
 <a class="<?php echo $navClass('planning'); ?>" href="/planning">Retirement</a>
-<a class="<?php echo $navClass('wealth'); ?>" href="/wealth-management">Wealth Management</a>
+<a class="<?php echo $navClass('wealth'); ?>" href="/wealth-management">Wealth</a>
 <a class="<?php echo $navClass('blog'); ?>" href="/blog">Blog</a>
 <a class="<?php echo $navClass('legal_centre'); ?>" href="/legal_centre">Legal</a>
 </nav>
@@ -135,6 +136,7 @@ $mobileNavClass = function ($page) use ($current) {
 <p class="text-xs font-bold uppercase tracking-wide text-fidelityGray mb-3">Menu</p>
 <ul class="space-y-1 mb-6">
 <li><a class="block py-2.5 text-base <?php echo $mobileNavClass('home'); ?>" href="/">Home</a></li>
+<li><a class="block py-2.5 text-base <?php echo $mobileNavClass('about_us'); ?>" href="/about_us">About Us</a></li>
 <li><a class="block py-2.5 text-base <?php echo $mobileNavClass('investing'); ?>" href="/investing">Investing</a></li>
 <li><a class="block py-2.5 text-base <?php echo $mobileNavClass('planning'); ?>" href="/planning">Retirement</a></li>
 <li><a class="block py-2.5 text-base <?php echo $mobileNavClass('wealth'); ?>" href="/wealth-management">Wealth Management</a></li>

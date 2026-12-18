@@ -13,7 +13,10 @@ $activeCapital = 0;
 $dailyEarning = 0;
 $referralBonus = 0;
 $referralBonusLast24h = 0;
-$coinLogosMap = ['BTC'=>'https://assets.coingecko.com/coins/images/1/large/bitcoin.png','ETH'=>'https://assets.coingecko.com/coins/images/279/large/ethereum.png','USDT'=>'https://assets.coingecko.com/coins/images/325/large/Tether.png','USDC'=>'https://assets.coingecko.com/coins/images/6319/large/USD_Coin_icon.png','BUSD'=>'https://assets.coingecko.com/coins/images/9576/large/BUSD.png','USD'=>'https://assets.coingecko.com/coins/images/6319/large/USD_Coin_icon.png','XRP'=>'https://assets.coingecko.com/coins/images/44/large/xrp-symbol-white-128.png','SOL'=>'https://assets.coingecko.com/coins/images/4128/large/solana.png','BNB'=>'https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png','ADA'=>'https://assets.coingecko.com/coins/images/975/large/cardano.png','DOGE'=>'https://assets.coingecko.com/coins/images/5/large/dogecoin.png','TRX'=>'https://assets.coingecko.com/coins/images/1094/large/tron-logo.png'];
+$walletUser = get_current_user_data() ?? [];
+$wallet2fa = !empty($walletUser['two_factor_enabled']);
+$walletKyc = $walletUser['kyc_status'] ?? 'none';
+$coinLogosMap = ['BTC'=>'/uploads/images/coins/bitcoin.png','ETH'=>'/uploads/images/coins/ethereum.png','USDT'=>'/uploads/images/coins/Tether.png','USDC'=>'/uploads/images/coins/USD_Coin_icon.png','BUSD'=>'/uploads/images/coins/BUSD.png','USD'=>'/uploads/images/coins/USD_Coin_icon.png','XRP'=>'/uploads/images/coins/xrp-symbol-white-128.png','SOL'=>'/uploads/images/coins/solana.png','BNB'=>'/uploads/images/coins/bnb-icon2_2x.png','ADA'=>'/uploads/images/coins/cardano.png','DOGE'=>'/uploads/images/coins/dogecoin.png','TRX'=>'/uploads/images/coins/tron-logo.png'];
 try {
     $pdo = require __DIR__ . '/../../includes/db.php';
     require_once __DIR__ . '/../../includes/deposit-expiry.php';
@@ -73,7 +76,7 @@ include __DIR__ . '/../../includes/dashboard/user-page-title.php';
 #deposit-drawer textarea { background: #f1f4fa !important; border-color: #E9E9E9 !important; color: #181c20 !important; }
 #deposit-drawer .text-slate-500, #withdraw-drawer .text-slate-500,
 #deposit-drawer .text-slate-600, #withdraw-drawer .text-slate-600 { color: #41493c !important; }
-#deposit-drawer #deposit-submit-btn, #withdraw-drawer button[type="submit"] { background: #337722 !important; color: #fff !important; }
+#deposit-drawer #deposit-submit-btn, #withdraw-drawer button[type="submit"] { background: var(--brand-button) !important; color: #fff !important; }
 .wallet-assets-table th,
 .wallet-assets-table td { font-size: 0.8125rem; }
 .wallet-assets-table .wallet-asset-cell {
@@ -107,12 +110,12 @@ include __DIR__ . '/../../includes/dashboard/user-page-title.php';
     width: 1.5rem;
     height: 1.5rem;
   }
-  .wallet-assets-table .wallet-asset-icon .material-symbols-outlined { font-size: 14px !important; }
+  .wallet-assets-table .wallet-asset-icon .icon { width: 14px; height: 14px; }
   .wallet-assets-table .wallet-asset-name { font-size: 11px; }
   .wallet-assets-table .wallet-asset-code { font-size: 9px; }
   .wallet-recent-table th,
   .wallet-recent-table td { padding: 0.65rem 0.5rem; font-size: 11px; }
-  .wallet-recent-table .material-symbols-outlined { font-size: 16px !important; }
+  .wallet-recent-table .icon { width: 16px; height: 16px; }
 }
 @media (min-width: 640px) {
     .wallet-drawer-content label { font-size: 0.9375rem; }
@@ -136,7 +139,7 @@ include __DIR__ . '/../../includes/dashboard/user-page-title.php';
 <button type="button" id="withdraw-btn" class="flex-1 min-w-[120px] py-sm border border-white/50 text-white font-bold rounded-lg text-sm hover:bg-white/10 active:scale-95 transition-all flex items-center justify-center gap-xs">
 <span class="material-symbols-outlined text-[18px]">logout</span> Withdraw
 </button>
-<a href="/dashboard/user/transactions" class="w-12 py-sm bg-white/15 text-white rounded-lg flex items-center justify-center hover:bg-white/25 transition-colors shrink-0">
+<a href="/dashboard/user/transactions" class="w-12 py-sm bg-white/15 text-white rounded-lg flex items-center justify-center hover:bg-white/25 transition-colors shrink-0" aria-label="View transactions" title="View transactions">
 <span class="material-symbols-outlined">history</span>
 </a>
 </div>
@@ -154,7 +157,7 @@ include __DIR__ . '/../../includes/dashboard/user-page-title.php';
 <div class="bento-card p-md rounded">
 <p class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider mb-xs">Daily Earning</p>
 <h3 class="font-headline-lg text-headline-lg font-hanken text-on-surface mb-sm">$<?php echo format_usd_amount($dailyEarning); ?></h3>
-<p class="font-label-md text-label-md text-on-surface-variant">Last 24h update</p>
+<p class="font-label-md text-label-md text-on-surface-variant">Expected from active plans</p>
 </div>
 <div class="md:col-span-2 bento-card p-md bg-institutional-blue/5 border-institutional-blue/20 flex items-center justify-between rounded">
 <div>
@@ -251,7 +254,7 @@ include __DIR__ . '/../../includes/dashboard/user-page-title.php';
 </div>
 </td>
 <td class="px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm font-medium hidden sm:table-cell"><?php echo htmlspecialchars($tx['currency']); ?></td>
-<td class="px-4 sm:px-6 py-3 sm:py-4 text-right text-xs sm:text-sm font-bold whitespace-nowrap <?php echo $isDeposit ? 'text-fidelity-green' : 'text-error'; ?>"><?php echo $isDeposit ? '+' : '-'; ?><?php echo format_usd_amount($displayAmt); ?></td>
+<td class="px-4 sm:px-6 py-3 sm:py-4 text-right text-xs sm:text-sm font-bold whitespace-nowrap <?php echo $isDeposit ? 'text-fidelity-green' : 'text-error'; ?>"><?php echo $isDeposit ? '+' : '-'; ?>$<?php echo format_usd_amount($displayAmt); ?></td>
 <td class="px-4 sm:px-6 py-3 sm:py-4 text-center">
 <span class="px-2 py-1 <?php echo $statusClass; ?> text-[9px] sm:text-[10px] font-bold rounded-full uppercase"><?php echo htmlspecialchars($tx['status']); ?></span>
 </td>
@@ -269,28 +272,28 @@ include __DIR__ . '/../../includes/dashboard/user-page-title.php';
 <div class="space-y-lg">
 <div class="bento-card overflow-hidden relative group rounded">
 <div class="relative p-md flex flex-col items-center text-center">
-<div class="w-12 h-12 bg-institutional-blue/10 rounded-full flex items-center justify-center text-institutional-blue mb-sm">
+<div class="w-12 h-12 bg-institutional-blue/10 rounded-full flex items-center justify-center text-on-surface mb-sm">
 <span class="material-symbols-outlined text-3xl">savings</span>
 </div>
-<h5 class="font-headline-md text-headline-md font-hanken mb-xs">Staking Beta</h5>
-<p class="font-body-sm text-body-sm text-on-surface-variant mb-md">Earn up to <span class="text-fidelity-green font-bold">12% APY</span> on your idle digital assets.</p>
+<h5 class="font-headline-md text-headline-md font-hanken mb-xs">Staking</h5>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-md">Staking is not available yet. Use Investment Plans to put idle USD to work.</p>
 <div class="bg-surface-container-high px-md py-xs rounded-full text-xs font-bold uppercase tracking-widest text-on-surface mb-md">Coming Soon</div>
-<button type="button" class="w-full py-sm bg-on-surface text-on-primary font-bold rounded-lg text-sm hover:opacity-90 active:scale-95 transition-all">Join Waitlist</button>
+<button type="button" class="w-full py-sm bg-on-surface/40 text-on-primary font-bold rounded-lg text-sm cursor-not-allowed" disabled>Waitlist closed</button>
 </div>
 </div>
 <div class="bento-card p-md border-l-4 border-l-tertiary-container rounded">
 <h5 class="font-headline-md text-headline-md font-hanken mb-md flex items-center gap-xs">
-<span class="material-symbols-outlined text-tertiary">security</span>
+<span class="material-symbols-outlined text-primary">security</span>
 Security Checklist
 </h5>
 <ul class="space-y-md">
 <li class="flex gap-sm">
-<div class="mt-1 w-5 h-5 rounded-full border border-outline-variant flex items-center justify-center flex-shrink-0">
-<span class="material-symbols-outlined text-[14px]">check</span>
+<div class="mt-1 w-5 h-5 rounded-full <?php echo $wallet2fa ? 'bg-fidelity-green text-on-primary' : 'border border-outline-variant'; ?> flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[14px]" <?php echo $wallet2fa ? 'style="font-variation-settings: \'FILL\' 1;"' : ''; ?>>check</span>
 </div>
 <div class="font-body-sm text-body-sm">
-<p class="font-bold">Enable 2FA</p>
-<p class="text-on-surface-variant">Protect your account with Google Authenticator or SMS.</p>
+<p class="font-bold"><a href="/dashboard/user/profile" class="hover:underline"><?php echo $wallet2fa ? '2FA enabled' : 'Enable 2FA'; ?></a></p>
+<p class="text-on-surface-variant"><?php echo $wallet2fa ? 'Email verification codes are on for this account.' : 'Turn on email verification codes from System Settings.'; ?></p>
 </div>
 </li>
 <li class="flex gap-sm">
@@ -303,12 +306,12 @@ Security Checklist
 </div>
 </li>
 <li class="flex gap-sm">
-<div class="mt-1 w-5 h-5 rounded-full border border-outline-variant flex items-center justify-center flex-shrink-0">
-<span class="material-symbols-outlined text-[14px]">check</span>
+<div class="mt-1 w-5 h-5 rounded-full <?php echo $walletKyc === 'verified' ? 'bg-fidelity-green text-on-primary' : 'border border-outline-variant'; ?> flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[14px]" <?php echo $walletKyc === 'verified' ? 'style="font-variation-settings: \'FILL\' 1;"' : ''; ?>>check</span>
 </div>
 <div class="font-body-sm text-body-sm">
-<p class="font-bold">Withdrawal Whitelist</p>
-<p class="text-on-surface-variant">Enable whitelist to only send funds to known addresses.</p>
+<p class="font-bold"><a href="/dashboard/user/kyc" class="hover:underline"><?php echo $walletKyc === 'verified' ? 'KYC verified' : 'Complete KYC'; ?></a></p>
+<p class="text-on-surface-variant"><?php echo $walletKyc === 'verified' ? 'Identity verification is complete for this account.' : 'Identity verification is optional and can be completed from the KYC page.'; ?></p>
 </div>
 </li>
 </ul>
@@ -338,6 +341,7 @@ Security Checklist
 <option value="bank">Bank Transfer</option>
 <option value="card">Card</option>
 </select>
+<p id="deposit-methods-empty" class="hidden mt-2 text-sm text-amber-700">No deposit methods are configured yet. Please contact support.</p>
 </div>
 <div id="deposit-crypto-fields" class="space-y-5">
 <div>
@@ -369,7 +373,7 @@ Security Checklist
 <p class="text-base sm:text-lg font-bold text-primary dark:text-primary min-h-[1.5em]" id="deposit-card-quote">—</p>
 </div>
 <div id="deposit-error" class="text-sm text-red-500 hidden"></div>
-<button type="button" id="deposit-submit-btn" class="w-full py-3 bg-primary text-black font-bold rounded-lg text-base">Submit Deposit Request</button>
+<button type="button" id="deposit-submit-btn" class="w-full py-3 bg-primary text-on-primary font-bold rounded-lg text-base">Submit Deposit Request</button>
 </div>
 </div>
 <div id="deposit-form-step2" class="hidden">
@@ -382,7 +386,7 @@ Security Checklist
 <label class="block text-sm font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wide mb-2">Send to Address</label>
 <div class="flex items-center gap-2">
 <input type="text" id="deposit-address-display" readonly class="flex-1 bg-slate-50 dark:bg-zinc-800 rounded-lg px-4 py-3 text-sm font-mono border border-slate-200 dark:border-zinc-700"/>
-<button type="button" id="deposit-copy-addr" class="px-4 py-3 bg-primary text-black font-bold rounded-lg text-sm">Copy</button>
+<button type="button" id="deposit-copy-addr" class="px-4 py-3 bg-primary text-on-primary font-bold rounded-lg text-sm">Copy</button>
 </div>
 </div>
 <div id="deposit-bank-details-wrap" class="hidden space-y-2 text-sm bg-slate-50 dark:bg-zinc-800 rounded-lg p-4 border border-slate-200 dark:border-zinc-700"></div>
@@ -395,7 +399,7 @@ Security Checklist
 <p class="text-sm font-bold text-amber-800 dark:text-amber-300 mb-1">Confirm within <span id="deposit-countdown-mins">30</span> minutes</p>
 <p class="text-sm text-amber-700 dark:text-amber-400">Time remaining: <span id="deposit-countdown-timer" class="font-mono font-bold">--:--</span></p>
 </div>
-<button type="button" id="deposit-i-have-paid-btn" class="w-full py-3 bg-primary text-black font-bold rounded-lg text-base mt-4 flex items-center justify-center gap-2">
+<button type="button" id="deposit-i-have-paid-btn" class="w-full py-3 bg-primary text-on-primary font-bold rounded-lg text-base mt-4 flex items-center justify-center gap-2">
 <span class="material-symbols-outlined text-lg">check_circle</span> I have made this payment
 </button>
 <div id="deposit-after-payment-section" class="hidden pt-4 border-t border-slate-200 dark:border-zinc-800 space-y-4 mt-4">
@@ -508,20 +512,14 @@ Security Checklist
 <label class="block text-sm font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wide mb-2">Card Number</label>
 <input type="text" id="withdraw-card-number" inputmode="numeric" class="w-full bg-slate-50 dark:bg-zinc-800 rounded-lg px-4 py-3 text-base border border-slate-200 dark:border-zinc-700 font-mono"/>
 </div>
-<div class="grid grid-cols-2 gap-3">
 <div>
 <label class="block text-sm font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wide mb-2">Expiry</label>
 <input type="text" id="withdraw-card-expiry" class="w-full bg-slate-50 dark:bg-zinc-800 rounded-lg px-4 py-3 text-base border border-slate-200 dark:border-zinc-700" placeholder="MM/YY"/>
 </div>
-<div>
-<label class="block text-sm font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wide mb-2">CVC</label>
-<input type="text" id="withdraw-card-cvc" inputmode="numeric" class="w-full bg-slate-50 dark:bg-zinc-800 rounded-lg px-4 py-3 text-base border border-slate-200 dark:border-zinc-700"/>
-</div>
-</div>
 </div>
 </div>
 <div id="withdrawal-message" class="text-sm hidden"></div>
-<button type="submit" class="w-full py-3 bg-primary text-black font-bold rounded-lg text-base flex items-center justify-center gap-2">
+<button type="submit" class="w-full py-3 bg-primary text-on-primary font-bold rounded-lg text-base flex items-center justify-center gap-2">
 Withdraw Now <span class="material-symbols-outlined text-base">arrow_forward</span>
 </button>
 </form>
@@ -685,54 +683,65 @@ document.addEventListener('DOMContentLoaded', function() {
     // Load payment methods for both drawers
     var urlAction = (function(){ var m = window.location.search.match(/[?&]action=([^&]+)/); return m ? m[1] : null; })();
     fetch('/api/addresses.php').then(function(r){ return r.json(); }).then(function(d){
-        if (d.success && d.methods && d.methods.length > 0) {
-            paymentMethodsData.all = d.methods;
-            paymentMethodsData.crypto = d.crypto || d.addresses || [];
-            paymentMethodsData.bank = d.bank || [];
-            paymentMethodsData.card = d.card || [];
-            addressesData = paymentMethodsData.crypto;
-            var depositCryptoSel = document.getElementById('deposit-currency');
-            if (depositCryptoSel) depositCryptoSel.innerHTML = buildDepositCryptoOptions(paymentMethodsData.crypto);
-            var depositBankSel = document.getElementById('deposit-bank-option');
-            if (depositBankSel) depositBankSel.innerHTML = buildDepositBankOptions(paymentMethodsData.bank);
-            var depositCardSel = document.getElementById('deposit-card-option');
-            if (depositCardSel) depositCardSel.innerHTML = buildDepositCardOptions(paymentMethodsData.card);
-            var depositMethodSel = document.getElementById('deposit-method');
-            if (depositMethodSel) {
-                depositMethodSel.querySelector('option[value="bank"]').disabled = paymentMethodsData.bank.length === 0;
-                depositMethodSel.querySelector('option[value="card"]').disabled = paymentMethodsData.card.length === 0;
-                syncDepositMethodUI();
-            }
-            var withdrawSelect = document.getElementById('withdraw-currency');
-            var withdrawOptions = paymentMethodsData.crypto.map(function(a){
-                return '<option value="' + (a.symbol || '').toUpperCase() + '" data-coin-key="' + (a.coin_key || '') + '">' + (a.display_name || a.symbol) + ' (' + (a.symbol || '') + ')</option>';
-            }).join('');
-            if (withdrawSelect) {
-                withdrawSelect.innerHTML = withdrawOptions || '<option value="">No crypto payout currencies</option>';
-                updateWithdrawBalance();
-                updateWithdrawCoinQuote();
-            }
-            var withdrawMethodSel = document.getElementById('withdraw-method');
-            if (withdrawMethodSel) {
-                withdrawMethodSel.querySelector('option[value="bank"]').disabled = paymentMethodsData.bank.length === 0;
-                withdrawMethodSel.querySelector('option[value="card"]').disabled = paymentMethodsData.card.length === 0;
-                syncWithdrawMethodUI();
-            }
-            // Auto-open drawer if redirected from dashboard with action param
-            if (urlAction === 'deposit' && depositDrawer) {
-                depositStep1.classList.remove('hidden');
-                depositStep2.classList.add('hidden');
-                var errEl = document.getElementById('deposit-error');
-                if (errEl) errEl.classList.add('hidden');
-                openDrawer(depositDrawer);
-                history.replaceState({}, '', window.location.pathname);
-            } else if (urlAction === 'withdraw' && withdrawDrawer) {
-                updateWithdrawBalance();
-                updateWithdrawCoinQuote();
-                openDrawer(withdrawDrawer);
-                history.replaceState({}, '', window.location.pathname);
-            }
+        paymentMethodsData.all = (d && d.success && d.methods) ? d.methods : [];
+        paymentMethodsData.crypto = (d && d.success) ? (d.crypto || d.addresses || []) : [];
+        paymentMethodsData.bank = (d && d.success) ? (d.bank || []) : [];
+        paymentMethodsData.card = (d && d.success) ? (d.card || []) : [];
+        addressesData = paymentMethodsData.crypto;
+        var depositEmptyNote = document.getElementById('deposit-methods-empty');
+        if (depositEmptyNote) {
+            var hasAnyDepositMethod = paymentMethodsData.crypto.length || paymentMethodsData.bank.length || paymentMethodsData.card.length;
+            depositEmptyNote.classList.toggle('hidden', !!hasAnyDepositMethod);
         }
+        var depositCryptoSel = document.getElementById('deposit-currency');
+        if (depositCryptoSel) depositCryptoSel.innerHTML = buildDepositCryptoOptions(paymentMethodsData.crypto);
+        var depositBankSel = document.getElementById('deposit-bank-option');
+        if (depositBankSel) depositBankSel.innerHTML = buildDepositBankOptions(paymentMethodsData.bank);
+        var depositCardSel = document.getElementById('deposit-card-option');
+        if (depositCardSel) depositCardSel.innerHTML = buildDepositCardOptions(paymentMethodsData.card);
+        var depositMethodSel = document.getElementById('deposit-method');
+        if (depositMethodSel) {
+            var bankOpt = depositMethodSel.querySelector('option[value="bank"]');
+            var cardOpt = depositMethodSel.querySelector('option[value="card"]');
+            if (bankOpt) bankOpt.disabled = paymentMethodsData.bank.length === 0;
+            if (cardOpt) cardOpt.disabled = paymentMethodsData.card.length === 0;
+            syncDepositMethodUI();
+        }
+        var withdrawSelect = document.getElementById('withdraw-currency');
+        var withdrawOptions = paymentMethodsData.crypto.map(function(a){
+            return '<option value="' + (a.symbol || '').toUpperCase() + '" data-coin-key="' + (a.coin_key || '') + '">' + (a.display_name || a.symbol) + ' (' + (a.symbol || '') + ')</option>';
+        }).join('');
+        if (withdrawSelect) {
+            withdrawSelect.innerHTML = withdrawOptions || '<option value="">No crypto payout currencies</option>';
+            updateWithdrawBalance();
+            updateWithdrawCoinQuote();
+        }
+        var withdrawMethodSel = document.getElementById('withdraw-method');
+        if (withdrawMethodSel) {
+            var wBank = withdrawMethodSel.querySelector('option[value="bank"]');
+            var wCard = withdrawMethodSel.querySelector('option[value="card"]');
+            if (wBank) wBank.disabled = paymentMethodsData.bank.length === 0;
+            if (wCard) wCard.disabled = paymentMethodsData.card.length === 0;
+            syncWithdrawMethodUI();
+        }
+        if (urlAction === 'deposit' && depositDrawer) {
+            depositStep1.classList.remove('hidden');
+            depositStep2.classList.add('hidden');
+            var errEl = document.getElementById('deposit-error');
+            if (errEl) errEl.classList.add('hidden');
+            openDrawer(depositDrawer);
+            history.replaceState({}, '', window.location.pathname);
+        } else if (urlAction === 'withdraw' && withdrawDrawer) {
+            updateWithdrawBalance();
+            updateWithdrawCoinQuote();
+            openDrawer(withdrawDrawer);
+            history.replaceState({}, '', window.location.pathname);
+        }
+    }).catch(function(){
+        var depositCryptoSel = document.getElementById('deposit-currency');
+        if (depositCryptoSel) depositCryptoSel.innerHTML = '<option value="">Unable to load deposit options</option>';
+        var withdrawSelect = document.getElementById('withdraw-currency');
+        if (withdrawSelect) withdrawSelect.innerHTML = '<option value="">Unable to load payout options</option>';
     });
 
     // Deposit drawer handlers

@@ -11,7 +11,7 @@ $pageTitle = 'Log In | ' . $siteName;
 $authHeaderLink = ['prefix' => 'New to ' . $siteName . '?', 'href' => '/register', 'label' => 'Register'];
 ?>
 <!DOCTYPE html>
-<html class="light" lang="en">
+<html <?php echo brand_html_attrs('light'); ?>>
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -101,7 +101,7 @@ $authHeaderLink = ['prefix' => 'New to ' . $siteName . '?', 'href' => '/register
 <a class="font-label-md text-label-md text-on-surface-variant hover:text-institutional-blue flex items-center gap-base" href="/help_centre">
 <span class="material-symbols-outlined" style="font-size: 16px;">help_center</span>Need help?
 </a>
-<a class="font-label-md text-label-md text-on-surface-variant hover:text-institutional-blue flex items-center gap-base" href="/legal_centre#risk-disclosure">
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-institutional-blue flex items-center gap-base" href="/legal_centre#risks">
 <span class="material-symbols-outlined" style="font-size: 16px;">security</span>Security Center
 </a>
 </div>

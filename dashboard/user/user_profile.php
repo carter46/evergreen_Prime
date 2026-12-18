@@ -14,7 +14,7 @@ $profilePhone = $profileUser['phone_number'] ?? '';
 $profileCountry = $profileUser['country'] ?? '';
 $profileAvatar = $profileUser['avatar_url'] ?? null;
 $profileInitials = strtoupper(substr($profileName ?: 'U', 0, 2));
-$profileUserId = isset($_SESSION['user_id']) ? 'BB-' . $_SESSION['user_id'] : '';
+$profileUserId = isset($_SESSION['user_id']) ? 'EP-' . $_SESSION['user_id'] : '';
 $profileVerified = !empty($profileUser['verified']);
 $profileKycStatus = $profileUser['kyc_status'] ?? 'none';
 $profile2FA = isset($profileUser['two_factor_enabled']) ? (bool)$profileUser['two_factor_enabled'] : false;
@@ -31,16 +31,13 @@ include __DIR__ . '/../../includes/dashboard/user-page-title.php';
 <div class="flex flex-col sm:flex-row items-center sm:items-center gap-5 sm:gap-6 text-center sm:text-left w-full md:w-auto">
 <div class="relative group shrink-0">
 <?php if ($profileAvatar): ?><img alt="Profile" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover border-4 border-primary/10" src="<?php echo htmlspecialchars($profileAvatar); ?>"/><?php else: ?><div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-primary/20 border-4 border-primary/10 flex items-center justify-center text-primary text-2xl sm:text-3xl font-bold"><?php echo htmlspecialchars($profileInitials); ?></div><?php endif; ?>
-<button class="absolute bottom-0 right-0 bg-primary text-white p-1.5 rounded-full shadow-lg hover:scale-105 transition-transform">
-<span class="material-symbols-outlined text-sm">edit</span>
-</button>
 </div>
 <div class="min-w-0">
 <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 justify-center sm:justify-start">
 <h1 class="text-xl sm:text-2xl font-bold" data-profile-name><?php echo htmlspecialchars($profileName); ?></h1>
 <?php if ($profileVerified): ?>
 <span class="bg-fidelity-green/10 text-fidelity-green text-xs px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1 justify-center sm:justify-start w-fit mx-auto sm:mx-0">
-<span class="material-symbols-outlined text-[14px]">verified</span> Verified
+<span class="material-symbols-outlined text-[14px]">verified</span> Email verified
 </span>
 <?php endif; ?>
 </div>
@@ -51,7 +48,7 @@ include __DIR__ . '/../../includes/dashboard/user-page-title.php';
 <div class="flex gap-3 justify-center md:justify-end w-full md:w-auto">
 <a href="/dashboard/user/kyc" class="bg-fidelity-green hover:opacity-90 text-white font-bold py-2.5 px-6 rounded-lg shadow-sm transition-all flex items-center gap-2">
 <span class="material-symbols-outlined text-sm">shield</span>
-                        Verify Identity
+                        <?php echo $profileKycStatus === 'verified' ? 'View KYC' : 'Verify Identity'; ?>
                     </a>
 </div>
 </div>
@@ -135,32 +132,14 @@ include __DIR__ . '/../../includes/dashboard/user-page-title.php';
 <div class="p-6 border-b border-low flex justify-between items-center">
 <h2 class="text-lg font-bold text-on-surface">Recent Login Activity</h2>
 </div>
-<div class="overflow-x-auto">
-<table class="w-full text-left">
-<thead class="bg-surface-container-high text-on-surface-variant text-xs uppercase tracking-wider font-bold">
-<tr>
-<th class="px-6 py-4">Device</th>
-<th class="px-6 py-4">IP Address</th>
-<th class="px-6 py-4">Location</th>
-<th class="px-6 py-4">Time</th>
-<th class="px-6 py-4"></th>
-</tr>
-</thead>
-<tbody class="divide-y divide-primary/5">
-<tr class="hover:bg-surface-container-high/50 transition-colors">
-<td class="px-6 py-4 flex items-center gap-3">
+<div class="px-6 py-5 flex items-center gap-3">
 <span class="material-symbols-outlined text-on-surface-variant">desktop_windows</span>
-<span class="font-medium text-sm text-on-surface">Current Session</span>
-</td>
-<td class="px-6 py-4">
-<span class="w-2 h-2 rounded-full bg-success inline-block mr-2"></span>
-<span class="text-sm text-text-secondary">Active</span>
-</td>
-</tr>
-</tbody>
-</table>
+<div>
+<p class="font-medium text-sm text-on-surface">Current session</p>
+<p class="text-sm text-text-secondary">You are signed in on this browser.</p>
 </div>
-<p class="px-6 py-4 text-sm text-text-secondary">Session logging coming soon.</p>
+<span class="ml-auto inline-flex items-center gap-2 text-sm text-text-secondary"><span class="w-2 h-2 rounded-full bg-success inline-block"></span>Active</span>
+</div>
 </section>
 </div>
 <!-- Right Column: KYC Status -->
@@ -199,7 +178,7 @@ include __DIR__ . '/../../includes/dashboard/user-page-title.php';
 if ($profileKycStatus === 'verified') echo 'Verified';
 elseif ($profileKycStatus === 'pending') echo 'Documents under review';
 elseif ($profileKycStatus === 'rejected') echo 'Please resubmit documents';
-else echo 'Complete verification to withdraw';
+else echo 'Optional identity verification';
 ?></p>
 </div>
 </div>
@@ -215,15 +194,15 @@ else echo 'Complete verification to withdraw';
 <ul class="space-y-4 text-sm text-text-secondary">
 <li class="flex gap-3">
 <span class="material-symbols-outlined text-primary-container text-sm mt-1">lightbulb</span>
-<p>Never share your API keys or passwords with anyone.</p>
+<p>Never share your password or one-time codes with anyone.</p>
 </li>
 <li class="flex gap-3">
 <span class="material-symbols-outlined text-primary-container text-sm mt-1">lightbulb</span>
-<p>Enable anti-phishing codes in your notification settings.</p>
+<p>Turn on two-factor email codes from this page for extra login protection.</p>
 </li>
 <li class="flex gap-3">
 <span class="material-symbols-outlined text-primary-container text-sm mt-1">lightbulb</span>
-<p>Check the URL is always <span class="text-on-surface">bloombit.io</span>.</p>
+<p>Check the URL is always <span class="text-on-surface"><?php echo htmlspecialchars($_SERVER['HTTP_HOST'] ?? 'this site'); ?></span>.</p>
 </li>
 </ul>
 </section>
@@ -249,7 +228,7 @@ else echo 'Complete verification to withdraw';
 <div id="2fa-otp-message" class="text-sm hidden mb-4"></div>
 <button type="button" id="2fa-otp-resend" class="text-primary hover:underline text-sm font-medium disabled:opacity-50 mb-4">Resend code</button>
 <div class="flex gap-2 pt-2">
-<button type="button" id="2fa-otp-submit" class="flex-1 bg-primary text-black font-bold py-2.5 rounded-lg hover:bg-primary/90">Verify & Disable</button>
+<button type="button" id="2fa-otp-submit" class="flex-1 bg-primary text-on-primary font-bold py-2.5 rounded-lg hover:bg-primary/90">Verify & Disable</button>
 <button type="button" id="2fa-otp-cancel" class="px-4 py-2.5 text-on-surface-variant font-medium rounded-lg hover:bg-surface-container-low">Cancel</button>
 </div>
 </div>
@@ -276,7 +255,7 @@ else echo 'Complete verification to withdraw';
 </div>
 <div id="password-modal-message" class="text-sm hidden"></div>
 <div class="flex gap-2 pt-2">
-<button type="submit" class="flex-1 bg-primary text-black font-bold py-2.5 rounded-lg hover:bg-primary/90">Change Password</button>
+<button type="submit" class="flex-1 bg-primary text-on-primary font-bold py-2.5 rounded-lg hover:bg-primary/90">Change Password</button>
 <button type="button" id="password-modal-cancel" class="px-4 py-2.5 text-on-surface-variant font-medium rounded-lg hover:bg-surface-container-low">Cancel</button>
 </div>
 </form>

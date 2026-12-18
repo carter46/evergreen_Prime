@@ -23,16 +23,36 @@ $settings = [
     'mail_imap_sent_folder' => get_site_setting('mail_imap_sent_folder', 'Sent'),
     'homepage_youtube_url' => get_site_setting('homepage_youtube_url', ''),
     'about_youtube_url' => get_site_setting('about_youtube_url', ''),
-    'homepage_modal_image' => get_site_setting('homepage_modal_image', ''),
-    'header_image' => get_site_setting('header_image', '/bloombit.jpg'),
-    'office_title' => get_site_setting('office_title', 'London Office'),
-    'office_address' => get_site_setting('office_address', '40 Bank Street, Canary Wharf<br/>London, E14 5NR<br/>United Kingdom'),
-    'smartsupp_key' => get_site_setting('smartsupp_key', '6fe6ebe5789e92d09f1a2fd405bd5b7d7967835d'),
+    'header_image' => get_site_setting('header_image', ''),
+    'office_title' => get_site_setting('office_title', ''),
+    'office_address' => get_site_setting('office_address', ''),
+    'smartsupp_key' => get_site_setting('smartsupp_key', ''),
     'deposit_countdown_minutes' => get_site_setting('deposit_countdown_minutes', '30'),
     'referral_enabled' => get_site_setting('referral_enabled', '0'),
     'referral_percentage' => get_site_setting('referral_percentage', '15'),
     'referral_level2_percentage' => get_site_setting('referral_level2_percentage', '10'),
     'deposit_bonus_percentage' => get_site_setting('deposit_bonus_percentage', '10'),
+    'brand_theme' => get_brand_theme(),
+    'homepage_hero_slide_1' => get_site_setting('homepage_hero_slide_1', ''),
+    'homepage_hero_slide_2' => get_site_setting('homepage_hero_slide_2', ''),
+    'homepage_hero_slide_3' => get_site_setting('homepage_hero_slide_3', ''),
+    'homepage_youtube_enabled' => get_site_setting('homepage_youtube_enabled', '0'),
+    'about_youtube_enabled' => get_site_setting('about_youtube_enabled', '0'),
+    'about_header_image_enabled' => get_site_setting('about_header_image_enabled', '0'),
+    'about_founder_name' => get_site_setting('about_founder_name', 'Martin Harris'),
+    'about_founder_title' => get_site_setting('about_founder_title', 'Founder & CEO'),
+    'about_founder_quote' => get_site_setting('about_founder_quote', 'In a world of noise, we provide the clarity of computation. Our goal is to build a bridge to the future of finance, where every investor has institutional-grade weaponry in their arsenal.'),
+    'about_founder_image' => get_site_setting('about_founder_image', ''),
+];
+$settingsTab = strtolower(trim((string) ($_GET['tab'] ?? 'admin')));
+if (!in_array($settingsTab, ['admin', 'branding', 'email'], true)) {
+    $settingsTab = 'admin';
+}
+$brandThemes = evergreen_brand_theme_definitions();
+$heroFallbacks = [
+    1 => '/uploads/images/hero_slide1.jpg',
+    2 => '/uploads/images/hero_slide2.jpg',
+    3 => '/uploads/images/hero_slide3.jpg',
 ];
 $adminEmail = '';
 $adminName = '';
@@ -52,22 +72,22 @@ if (isset($_SESSION['user_id'])) {
 $pageTitle = $siteName . ' | Admin Settings';
 require_once __DIR__ . '/../../includes/dashboard/admin-layout-start.php';
 $pageHeading = 'Admin Settings';
-$pageSubtitle = 'Site branding, admin account, and testing tools.';
+$pageSubtitle = 'Admin account, branding, referrals, deposits, and email.';
 include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
 ?>
 
 <div class="mb-6">
-  <div class="inline-flex flex-wrap gap-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl p-2">
-    <button type="button" id="settings-tab-admin" class="px-4 py-2 rounded-lg text-sm font-bold transition-colors">Admin Account</button>
-    <button type="button" id="settings-tab-branding" class="px-4 py-2 rounded-lg text-sm font-bold transition-colors">Branding</button>
-    <button type="button" id="settings-tab-email" class="px-4 py-2 rounded-lg text-sm font-bold transition-colors">Email Settings</button>
+  <div class="inline-flex flex-wrap gap-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl p-2" role="tablist" aria-label="Settings sections">
+    <button type="button" role="tab" id="settings-tab-admin" aria-controls="settings-panel-admin" aria-selected="<?php echo $settingsTab === 'admin' ? 'true' : 'false'; ?>" class="px-4 py-2 rounded-lg text-sm font-bold transition-colors <?php echo $settingsTab === 'admin' ? 'bg-primary text-on-primary' : 'bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-slate-200'; ?>">Admin Account</button>
+    <button type="button" role="tab" id="settings-tab-branding" aria-controls="settings-panel-branding" aria-selected="<?php echo $settingsTab === 'branding' ? 'true' : 'false'; ?>" class="px-4 py-2 rounded-lg text-sm font-bold transition-colors <?php echo $settingsTab === 'branding' ? 'bg-primary text-on-primary' : 'bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-slate-200'; ?>">Branding</button>
+    <button type="button" role="tab" id="settings-tab-email" aria-controls="settings-panel-email" aria-selected="<?php echo $settingsTab === 'email' ? 'true' : 'false'; ?>" class="px-4 py-2 rounded-lg text-sm font-bold transition-colors <?php echo $settingsTab === 'email' ? 'bg-primary text-on-primary' : 'bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-slate-200'; ?>">Email Settings</button>
   </div>
 </div>
 
 <div class="space-y-8">
 
 <!-- Admin Account Tab -->
-<div id="settings-panel-admin">
+<div id="settings-panel-admin" role="tabpanel" <?php echo $settingsTab === 'admin' ? '' : 'hidden'; ?>>
 <section class="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-6">
 <h2 class="text-lg font-bold mb-4 flex items-center gap-2"><span class="material-symbols-outlined text-primary">admin_panel_settings</span> Admin Account</h2>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -88,16 +108,43 @@ include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
 <input id="settings-confirm-pw" type="password" class="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-4 py-2.5 focus:ring-primary focus:border-primary" placeholder="Confirm new password"/>
 </div>
 </div>
-<button type="button" id="settings-save-admin" class="mt-4 px-6 py-2.5 bg-primary text-slate-900 font-bold rounded-lg hover:opacity-90">Update Admin Account</button>
+<button type="button" id="settings-save-admin" class="mt-4 px-6 py-2.5 bg-primary text-on-primary font-bold rounded-lg hover:opacity-90">Update Admin Account</button>
 <div id="settings-admin-msg" class="text-sm mt-2 hidden"></div>
 </section>
 </div>
 
 <!-- Branding Tab -->
-<div id="settings-panel-branding" class="hidden">
-<!-- Site Branding -->
+<div id="settings-panel-branding" class="space-y-6" role="tabpanel" <?php echo $settingsTab === 'branding' ? '' : 'hidden'; ?>>
+
+<!-- 1. Brand appearance -->
 <section class="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-6">
-<h2 class="text-lg font-bold mb-4 flex items-center gap-2"><span class="material-symbols-outlined text-primary">palette</span> Site Branding</h2>
+<h2 class="text-lg font-bold mb-1 flex items-center gap-2"><span class="material-symbols-outlined text-primary">palette</span> Brand appearance</h2>
+<p class="text-sm text-slate-500 dark:text-zinc-400 mb-4">Choose a platform theme. Layout and typography stay the same — only brand colours change.</p>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="settings-brand-theme-cards">
+<?php foreach ($brandThemes as $themeKey => $themeDef):
+  $swatches = $themeDef['preview_swatches'] ?? ['#fff', '#999', '#111'];
+  $isActive = ($settings['brand_theme'] ?? 'evergreen') === $themeKey;
+?>
+<label class="brand-theme-card flex flex-col gap-2 cursor-pointer rounded-xl border-2 p-4 transition-all min-w-0 <?php echo $isActive ? 'border-primary bg-primary/5' : 'border-slate-200 dark:border-zinc-700 hover:border-slate-300'; ?>">
+  <input type="radio" name="brand_theme" value="<?php echo htmlspecialchars($themeKey); ?>" class="sr-only" <?php echo $isActive ? 'checked' : ''; ?>/>
+  <div class="flex gap-1.5 h-8 overflow-hidden rounded-md shrink-0">
+    <?php foreach ($swatches as $sw): ?>
+    <span class="flex-1" style="background:<?php echo htmlspecialchars($sw); ?>"></span>
+    <?php endforeach; ?>
+  </div>
+  <div class="flex items-start justify-between gap-2 min-w-0">
+    <div class="font-bold text-sm text-on-surface leading-snug break-words"><?php echo htmlspecialchars($themeDef['label']); ?></div>
+    <?php if ($isActive): ?><span data-theme-active-badge="1" class="shrink-0 rounded-full bg-primary text-on-primary text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 leading-none whitespace-nowrap">Active</span><?php endif; ?>
+  </div>
+  <div class="text-xs text-on-surface-variant leading-snug"><?php echo htmlspecialchars($themeDef['description']); ?></div>
+</label>
+<?php endforeach; ?>
+</div>
+</section>
+
+<!-- 2. Brand identity -->
+<section class="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-6">
+<h2 class="text-lg font-bold mb-4 flex items-center gap-2"><span class="material-symbols-outlined text-primary">badge</span> Brand identity</h2>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 <div>
 <label class="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-2">Site Name</label>
@@ -111,51 +158,125 @@ include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
 <div>
 <label class="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-2">Logo</label>
 <div class="flex items-center gap-4">
-<div id="settings-logo-preview" class="w-16 h-16 rounded-lg bg-slate-100 dark:bg-zinc-800 flex items-center justify-center overflow-hidden shrink-0">
+<div id="settings-logo-preview" class="w-16 h-16 rounded-lg bg-slate-100 dark:bg-zinc-800 flex items-center justify-center overflow-hidden shrink-0 border border-slate-200 dark:border-zinc-700">
 <?php if (!empty($settings['site_logo'])): ?><img src="<?php echo htmlspecialchars($settings['site_logo']); ?>" alt="Logo" class="w-full h-full object-contain"/><?php else: ?><span class="material-symbols-outlined text-slate-400">image</span><?php endif; ?>
 </div>
-<input type="file" id="settings-logo-input" accept="image/png,image/jpeg,image/webp" class="text-sm"/>
+<input type="file" id="settings-logo-input" accept="image/png,image/jpeg,image/webp" class="text-sm max-w-full"/>
 </div>
 </div>
 <div>
 <label class="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-2">Favicon</label>
 <div class="flex items-center gap-4">
-<div id="settings-favicon-preview" class="w-10 h-10 rounded bg-slate-100 dark:bg-zinc-800 flex items-center justify-center overflow-hidden shrink-0">
+<div id="settings-favicon-preview" class="w-10 h-10 rounded bg-slate-100 dark:bg-zinc-800 flex items-center justify-center overflow-hidden shrink-0 border border-slate-200 dark:border-zinc-700">
 <?php if (!empty($settings['site_favicon'])): ?><img src="<?php echo htmlspecialchars($settings['site_favicon']); ?>" alt="Favicon" class="w-full h-full object-contain"/><?php else: ?><span class="material-symbols-outlined text-slate-400 text-lg">star</span><?php endif; ?>
 </div>
-<input type="file" id="settings-favicon-input" accept="image/png,image/x-icon,image/ico" class="text-sm"/>
+<input type="file" id="settings-favicon-input" accept="image/png,image/x-icon,image/ico" class="text-sm max-w-full"/>
 </div>
 </div>
-<div class="md:col-span-2">
-<label class="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-2">Homepage Hero YouTube Video URL</label>
-<input id="settings-homepage-youtube" type="url" class="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-4 py-2.5 focus:ring-primary focus:border-primary" value="<?php echo htmlspecialchars($settings['homepage_youtube_url']); ?>" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."/>
-<p class="text-xs text-slate-500 dark:text-zinc-400 mt-1">Shown in the hero section instead of the default image. Leave empty to use the image.</p>
 </div>
-<div class="md:col-span-2">
-<label class="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-2">About Page YouTube Video URL</label>
-<input id="settings-about-youtube" type="url" class="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-4 py-2.5 focus:ring-primary focus:border-primary" value="<?php echo htmlspecialchars($settings['about_youtube_url']); ?>" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."/>
-<p class="text-xs text-slate-500 dark:text-zinc-400 mt-1">Shown on the About page video section. Leave empty to hide.</p>
+</section>
+
+<!-- 3. Homepage hero -->
+<section class="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-6">
+<h2 class="text-lg font-bold mb-1 flex items-center gap-2"><span class="material-symbols-outlined text-primary">image</span> Homepage hero</h2>
+<p class="text-sm text-slate-500 dark:text-zinc-400 mb-4">Replace slider images. Clear a slide to restore the default asset.</p>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<?php for ($si = 1; $si <= 3; $si++):
+  $slideKey = 'homepage_hero_slide_' . $si;
+  $slideVal = $settings[$slideKey] ?? '';
+  $previewSrc = $slideVal !== '' ? $slideVal : ($heroFallbacks[$si] ?? '');
+?>
+<div>
+<label class="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-2">Slide <?php echo $si; ?></label>
+<div id="settings-hero-slide-<?php echo $si; ?>-preview" class="w-full aspect-video rounded-lg bg-slate-100 dark:bg-zinc-800 flex items-center justify-center overflow-hidden border border-slate-200 dark:border-zinc-700 mb-2">
+<?php if ($previewSrc): ?><img src="<?php echo htmlspecialchars($previewSrc); ?>" alt="Slide <?php echo $si; ?>" class="w-full h-full object-cover"/><?php else: ?><span class="material-symbols-outlined text-slate-400">image</span><?php endif; ?>
 </div>
-<div class="md:col-span-2">
-<label class="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-2">Homepage Floating Modal Image</label>
+<input type="file" id="settings-hero-slide-<?php echo $si; ?>-input" accept="image/png,image/jpeg,image/webp,image/jpg" class="text-sm w-full max-w-full mb-2" data-hero-slide="<?php echo $si; ?>"/>
+<button type="button" class="text-xs font-semibold text-error hover:underline settings-hero-clear" data-hero-slide="<?php echo $si; ?>">Clear (use default)</button>
+<input type="hidden" id="settings-hero-slide-<?php echo $si; ?>-value" value="<?php echo htmlspecialchars($slideVal); ?>"/>
+</div>
+<?php endfor; ?>
+</div>
+</section>
+
+<!-- 4. Optional promotional features -->
+<section class="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-6">
+<h2 class="text-lg font-bold mb-1 flex items-center gap-2"><span class="material-symbols-outlined text-primary">campaign</span> Optional promotional features</h2>
+<p class="text-sm text-slate-500 dark:text-zinc-400 mb-4">Saved values are preserved. Features stay inactive until you enable them.</p>
+<div class="space-y-6">
+<div class="rounded-lg border border-slate-200 dark:border-zinc-700 p-4">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+<label class="text-sm font-bold text-slate-700 dark:text-zinc-300">Homepage YouTube video</label>
+<label class="flex items-center gap-2 text-sm cursor-pointer">
+<input id="settings-homepage-youtube-enabled" type="checkbox" class="rounded border-slate-300 text-primary focus:ring-primary" <?php echo ($settings['homepage_youtube_enabled'] ?? '0') === '1' ? 'checked' : ''; ?>/>
+Enable
+</label>
+</div>
+<input id="settings-homepage-youtube" type="url" class="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-4 py-2.5 focus:ring-primary focus:border-primary" value="<?php echo htmlspecialchars($settings['homepage_youtube_url']); ?>" placeholder="https://www.youtube.com/watch?v=..."/>
+<p class="text-xs text-slate-500 mt-1">Yes — when enabled with a valid URL, this <strong>replaces</strong> the homepage image slider with a muted autoplay YouTube background. Headline/CTAs stay on top. Turn it off to restore the image slider.</p>
+</div>
+<div class="rounded-lg border border-slate-200 dark:border-zinc-700 p-4">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+<label class="text-sm font-bold text-slate-700 dark:text-zinc-300">About page YouTube video</label>
+<label class="flex items-center gap-2 text-sm cursor-pointer">
+<input id="settings-about-youtube-enabled" type="checkbox" class="rounded border-slate-300 text-primary focus:ring-primary" <?php echo ($settings['about_youtube_enabled'] ?? '0') === '1' ? 'checked' : ''; ?>/>
+Enable
+</label>
+</div>
+<input id="settings-about-youtube" type="url" class="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-4 py-2.5 focus:ring-primary focus:border-primary" value="<?php echo htmlspecialchars($settings['about_youtube_url']); ?>" placeholder="https://www.youtube.com/watch?v=..."/>
+<p class="text-xs text-slate-500 mt-1">About Us is in the site header as <strong>About</strong> (also footer / mobile menu). Enabling this adds a separate “Watch our story” section on that page — it does <strong>not</strong> replace the About hero image.</p>
+</div>
+<div class="rounded-lg border border-slate-200 dark:border-zinc-700 p-4">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+<label class="text-sm font-bold text-slate-700 dark:text-zinc-300">About page header image</label>
+<label class="flex items-center gap-2 text-sm cursor-pointer">
+<input id="settings-about-header-enabled" type="checkbox" class="rounded border-slate-300 text-primary focus:ring-primary" <?php echo ($settings['about_header_image_enabled'] ?? '0') === '1' ? 'checked' : ''; ?>/>
+Enable
+</label>
+</div>
 <div class="flex items-center gap-4">
-<div id="settings-modal-image-preview" class="w-32 h-32 rounded-lg bg-slate-100 dark:bg-zinc-800 flex items-center justify-center overflow-hidden shrink-0 border border-slate-200 dark:border-zinc-700">
-<?php if (!empty($settings['homepage_modal_image'])): ?><img src="<?php echo htmlspecialchars($settings['homepage_modal_image']); ?>" alt="Modal Image" class="w-full h-full object-contain"/><?php else: ?><span class="material-symbols-outlined text-slate-400">image</span><?php endif; ?>
+<div id="settings-header-image-preview" class="w-24 h-24 rounded-lg bg-slate-100 dark:bg-zinc-800 flex items-center justify-center overflow-hidden shrink-0 border border-slate-200 dark:border-zinc-700">
+<?php if (!empty($settings['header_image'])): ?><img src="<?php echo htmlspecialchars($settings['header_image']); ?>" alt="Header" class="w-full h-full object-contain"/><?php else: ?><span class="material-symbols-outlined text-slate-400">image</span><?php endif; ?>
 </div>
-<input type="file" id="settings-modal-image-input" accept="image/png,image/jpeg,image/webp,image/jpg" class="text-sm"/>
+<input type="file" id="settings-header-image-input" accept="image/png,image/jpeg,image/webp,image/jpg" class="text-sm max-w-full"/>
 </div>
-<p class="text-xs text-slate-500 dark:text-zinc-400 mt-2">Image shown in the floating button modal on homepage. Leave empty to hide the button.</p>
+</div>
+<div class="rounded-lg border border-slate-200 dark:border-zinc-700 p-4">
+<h3 class="text-sm font-bold text-slate-700 dark:text-zinc-300 mb-3">About page founder / quote</h3>
+<p class="text-xs text-slate-500 mb-4">Shown on the About Us founder section. Leave blank to keep the current defaults.</p>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div>
+<label class="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-2">Name</label>
+<input id="settings-founder-name" type="text" class="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-4 py-2.5 focus:ring-primary focus:border-primary" value="<?php echo htmlspecialchars($settings['about_founder_name']); ?>" placeholder="Martin Harris"/>
+</div>
+<div>
+<label class="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-2">Title</label>
+<input id="settings-founder-title" type="text" class="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-4 py-2.5 focus:ring-primary focus:border-primary" value="<?php echo htmlspecialchars($settings['about_founder_title']); ?>" placeholder="Founder &amp; CEO"/>
 </div>
 <div class="md:col-span-2">
-<label class="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-2">Header Image (About Page)</label>
+<label class="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-2">Quote</label>
+<textarea id="settings-founder-quote" rows="3" class="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-4 py-2.5 focus:ring-primary focus:border-primary" placeholder="Founder quote"><?php echo htmlspecialchars($settings['about_founder_quote']); ?></textarea>
+</div>
+<div class="md:col-span-2">
+<label class="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-2">Photo</label>
 <div class="flex items-center gap-4">
-<div id="settings-header-image-preview" class="w-32 h-32 rounded-lg bg-slate-100 dark:bg-zinc-800 flex items-center justify-center overflow-hidden shrink-0 border border-slate-200 dark:border-zinc-700">
-<?php if (!empty($settings['header_image'])): ?><img src="<?php echo htmlspecialchars($settings['header_image']); ?>" alt="Header Image" class="w-full h-full object-contain"/><?php else: ?><span class="material-symbols-outlined text-slate-400">image</span><?php endif; ?>
+<div id="settings-founder-image-preview" class="w-20 h-20 rounded-full bg-slate-100 dark:bg-zinc-800 flex items-center justify-center overflow-hidden shrink-0 border border-slate-200 dark:border-zinc-700">
+<?php if (!empty($settings['about_founder_image'])): ?><img src="<?php echo htmlspecialchars($settings['about_founder_image']); ?>" alt="Founder" class="w-full h-full object-cover"/><?php else: ?><span class="material-symbols-outlined text-slate-400">person</span><?php endif; ?>
 </div>
-<input type="file" id="settings-header-image-input" accept="image/png,image/jpeg,image/webp,image/jpg" class="text-sm"/>
+<input type="file" id="settings-founder-image-input" accept="image/png,image/jpeg,image/webp,image/jpg" class="text-sm max-w-full"/>
 </div>
-<p class="text-xs text-slate-500 dark:text-zinc-400 mt-2">Image shown on the About Us page header. Default: /bloombit.jpg</p>
+<input type="hidden" id="settings-founder-image-value" value="<?php echo htmlspecialchars($settings['about_founder_image']); ?>"/>
+<button type="button" id="settings-founder-image-clear" class="mt-2 text-xs font-semibold text-error hover:underline">Clear photo</button>
 </div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Ops / contact (kept with branding save) -->
+<section class="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-6">
+<h2 class="text-lg font-bold mb-4 flex items-center gap-2"><span class="material-symbols-outlined text-primary">apartment</span> Contact &amp; operations</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 <div class="md:col-span-2">
 <label class="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-2">Office Title</label>
 <input id="settings-office-title" type="text" class="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-4 py-2.5 focus:ring-primary focus:border-primary" value="<?php echo htmlspecialchars($settings['office_title']); ?>" placeholder="London Office"/>
@@ -163,12 +284,10 @@ include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
 <div class="md:col-span-2">
 <label class="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-2">Office Address</label>
 <textarea id="settings-office-address" class="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-4 py-2.5 focus:ring-primary focus:border-primary" rows="3" placeholder="40 Bank Street, Canary Wharf&#10;London, E14 5NR&#10;United Kingdom"><?php echo htmlspecialchars($settings['office_address']); ?></textarea>
-<p class="text-xs text-slate-500 dark:text-zinc-400 mt-2">Office address shown on Help Centre page. Use &lt;br/&gt; for line breaks.</p>
 </div>
 <div class="md:col-span-2">
 <label class="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-2">Smartsupp Live Chat Key</label>
-<input id="settings-smartsupp-key" type="text" class="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-4 py-2.5 focus:ring-primary focus:border-primary" value="<?php echo htmlspecialchars($settings['smartsupp_key']); ?>" placeholder="6fe6ebe5789e92d09f1a2fd405bd5b7d7967835d"/>
-<p class="text-xs text-slate-500 dark:text-zinc-400 mt-2">Your Smartsupp account key for live chat widget. Get it from your Smartsupp dashboard.</p>
+<input id="settings-smartsupp-key" type="text" class="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-4 py-2.5 focus:ring-primary focus:border-primary" value="<?php echo htmlspecialchars($settings['smartsupp_key']); ?>" placeholder="Your Smartsupp key"/>
 </div>
 <div class="md:col-span-2">
 <label class="block text-sm font-medium text-slate-700 dark:text-zinc-300 mb-2">Deposit Countdown Duration</label>
@@ -178,10 +297,8 @@ include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
   <option value="15" <?php echo $depMins===15?'selected':''; ?>>15 minutes</option>
   <option value="30" <?php echo $depMins===30?'selected':''; ?>>30 minutes</option>
 </select>
-<p class="text-xs text-slate-500 dark:text-zinc-400 mt-2">How long a user has to click “Done” after creating a deposit request before it auto-fails.</p>
 </div>
-<!-- Referral system -->
-<div class="md:col-span-2 border-t border-slate-200 dark:border-zinc-700 pt-6 mt-4">
+<div class="md:col-span-2 border-t border-slate-200 dark:border-zinc-700 pt-6 mt-2">
 <h3 class="text-sm font-bold text-slate-700 dark:text-zinc-300 mb-3 flex items-center gap-2"><span class="material-symbols-outlined text-primary text-lg">group_add</span> Referral System</h3>
 <div class="flex flex-wrap items-center gap-6">
 <div class="flex items-center gap-3">
@@ -199,19 +316,18 @@ include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
 </div>
 <div class="flex items-center gap-2">
 <label class="text-sm font-medium text-slate-700 dark:text-zinc-300">Deposit bonus (%)</label>
-<input id="settings-deposit-bonus-percentage" type="number" min="0" max="100" step="0.5" class="w-20 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm" value="<?php echo htmlspecialchars($settings['deposit_bonus_percentage'] ?? '10'); ?>" title="Bonus credited to depositor on every approved deposit"/>
+<input id="settings-deposit-bonus-percentage" type="number" min="0" max="100" step="0.5" class="w-20 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm" value="<?php echo htmlspecialchars($settings['deposit_bonus_percentage'] ?? '10'); ?>"/>
 </div>
 </div>
-<p class="text-xs text-slate-500 dark:text-zinc-400 mt-2">When enabled, users share a referral code at signup. Direct referrers earn the first rate on each referee&rsquo;s <strong>first approved deposit</strong> and on <strong>ongoing daily earnings</strong>. Their upline earns the level-2 rate on the same events (one level deep only). Deposit bonus is credited to the depositor separately.</p>
 </div>
 </div>
-<button type="button" id="settings-save-branding" class="mt-4 px-6 py-2.5 bg-primary text-slate-900 font-bold rounded-lg hover:opacity-90">Save Branding</button>
+<button type="button" id="settings-save-branding" class="mt-6 px-6 py-2.5 bg-primary text-on-primary font-bold rounded-lg hover:opacity-90">Save Branding</button>
 <div id="settings-branding-msg" class="text-sm mt-2 hidden"></div>
 </section>
 </div>
 
 <!-- Email Settings Tab -->
-<div id="settings-panel-email" class="hidden">
+<div id="settings-panel-email" role="tabpanel" <?php echo $settingsTab === 'email' ? '' : 'hidden'; ?>>
 <!-- Email Configuration -->
 <section class="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-6">
 <h2 class="text-lg font-bold mb-4 flex items-center gap-2"><span class="material-symbols-outlined text-primary">mail</span> Email Configuration</h2>
@@ -311,7 +427,7 @@ include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
   </div>
 </div>
 
-<button type="button" id="settings-save-email" class="mt-6 px-6 py-2.5 bg-primary text-slate-900 font-bold rounded-lg hover:opacity-90">Save Email Settings</button>
+<button type="button" id="settings-save-email" class="mt-6 px-6 py-2.5 bg-primary text-on-primary font-bold rounded-lg hover:opacity-90">Save Email Settings</button>
 <div id="settings-email-msg" class="text-sm mt-2 hidden"></div>
 </section>
 
@@ -352,28 +468,40 @@ include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
     branding: document.getElementById('settings-panel-branding'),
     email: document.getElementById('settings-panel-email'),
   };
-  function setActiveTab(key){
+  function setActiveTab(key, pushUrl){
+    if (!panels[key]) key = 'admin';
     Object.keys(panels).forEach(function(k){
-      if (panels[k]) panels[k].classList.toggle('hidden', k !== key);
+      if (panels[k]) {
+        if (k === key) panels[k].removeAttribute('hidden');
+        else panels[k].setAttribute('hidden', '');
+      }
     });
     Object.keys(tabBtns).forEach(function(k){
       var b = tabBtns[k];
       if (!b) return;
       var active = (k === key);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
       b.className = 'px-4 py-2 rounded-lg text-sm font-bold transition-colors ' +
         (active
-          ? 'bg-primary text-slate-900'
+          ? 'bg-primary text-on-primary'
           : 'bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-zinc-800');
     });
-    try { localStorage.setItem('bloombit_admin_settings_tab', key); } catch (e) {}
+    if (pushUrl !== false) {
+      try {
+        var url = new URL(window.location.href);
+        if (key === 'admin') url.searchParams.delete('tab');
+        else url.searchParams.set('tab', key);
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+      } catch (e) {}
+    }
   }
   if (tabBtns.admin) tabBtns.admin.addEventListener('click', function(){ setActiveTab('admin'); });
   if (tabBtns.branding) tabBtns.branding.addEventListener('click', function(){ setActiveTab('branding'); });
   if (tabBtns.email) tabBtns.email.addEventListener('click', function(){ setActiveTab('email'); });
-  var initialTab = 'admin';
-  try { initialTab = localStorage.getItem('bloombit_admin_settings_tab') || 'admin'; } catch (e) {}
-  if (!panels[initialTab]) initialTab = 'admin';
-  setActiveTab(initialTab);
+  try { localStorage.removeItem('evergreen_admin_settings_tab'); } catch (e) {}
+  // Default is Admin Account. Only open Branding/Email when ?tab= is present (e.g. after save).
+  var initialTab = <?php echo json_encode($settingsTab); ?> || 'admin';
+  setActiveTab(initialTab, false);
 
   document.getElementById('settings-save-branding').addEventListener('click', function(){
     var siteName = document.getElementById('settings-site-name').value.trim();
@@ -391,34 +519,116 @@ include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
     if (referralL2Pct === '' || isNaN(parseFloat(referralL2Pct))) referralL2Pct = '10';
     var depositBonusPct = (document.getElementById('settings-deposit-bonus-percentage') || {}).value;
     if (depositBonusPct === '' || isNaN(parseFloat(depositBonusPct))) depositBonusPct = '10';
+    var brandThemeEl = document.querySelector('input[name="brand_theme"]:checked');
+    var brandTheme = brandThemeEl ? brandThemeEl.value : 'evergreen';
+    var homepageYoutubeEnabled = (document.getElementById('settings-homepage-youtube-enabled') || {}).checked ? '1' : '0';
+    var aboutYoutubeEnabled = (document.getElementById('settings-about-youtube-enabled') || {}).checked ? '1' : '0';
+    var aboutHeaderEnabled = (document.getElementById('settings-about-header-enabled') || {}).checked ? '1' : '0';
+    var hero1 = (document.getElementById('settings-hero-slide-1-value') || {}).value || '';
+    var hero2 = (document.getElementById('settings-hero-slide-2-value') || {}).value || '';
+    var hero3 = (document.getElementById('settings-hero-slide-3-value') || {}).value || '';
+    var founderName = (document.getElementById('settings-founder-name') || {}).value || '';
+    var founderTitle = (document.getElementById('settings-founder-title') || {}).value || '';
+    var founderQuote = (document.getElementById('settings-founder-quote') || {}).value || '';
+    var founderImage = (document.getElementById('settings-founder-image-value') || {}).value || '';
     var btn = this;
     btn.disabled = true;
     fetch('/api/admin/site-settings.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
-      body: JSON.stringify({ site_name: siteName || <?php echo json_encode($siteName); ?>, contact_email: contactEmail || '', homepage_youtube_url: homepageYoutube || '', about_youtube_url: aboutYoutube || '', office_title: officeTitle || '', office_address: officeAddress || '', smartsupp_key: smartsuppKey || '', deposit_countdown_minutes: depositCountdown, referral_enabled: referralEnabled, referral_percentage: referralPct, referral_level2_percentage: referralL2Pct, deposit_bonus_percentage: depositBonusPct })
+      body: JSON.stringify({
+        site_name: siteName || <?php echo json_encode($siteName); ?>,
+        contact_email: contactEmail || '',
+        homepage_youtube_url: homepageYoutube || '',
+        about_youtube_url: aboutYoutube || '',
+        office_title: officeTitle || '',
+        office_address: officeAddress || '',
+        smartsupp_key: smartsuppKey || '',
+        deposit_countdown_minutes: depositCountdown,
+        referral_enabled: referralEnabled,
+        referral_percentage: referralPct,
+        referral_level2_percentage: referralL2Pct,
+        deposit_bonus_percentage: depositBonusPct,
+        brand_theme: brandTheme,
+        homepage_hero_slide_1: hero1,
+        homepage_hero_slide_2: hero2,
+        homepage_hero_slide_3: hero3,
+        homepage_youtube_enabled: homepageYoutubeEnabled,
+        about_youtube_enabled: aboutYoutubeEnabled,
+        about_header_image_enabled: aboutHeaderEnabled,
+        about_founder_name: founderName.trim(),
+        about_founder_title: founderTitle.trim(),
+        about_founder_quote: founderQuote.trim(),
+        about_founder_image: founderImage
+      })
     }).then(function(r){ return r.json(); }).then(function(res){
-      showMsg(document.getElementById('settings-branding-msg'), res.success ? 'Branding saved.' : (res.error || 'Failed'), res.success);
+      showMsg(document.getElementById('settings-branding-msg'), res.success ? 'Branding saved. Reloading…' : (res.error || 'Failed'), res.success);
       btn.disabled = false;
+      if (res.success) {
+        setTimeout(function(){
+          var url = new URL(window.location.href);
+          url.searchParams.set('tab', 'branding');
+          window.location.href = url.pathname + url.search;
+        }, 600);
+      }
     }).catch(function(){
       showMsg(document.getElementById('settings-branding-msg'), 'Request failed.', false);
       btn.disabled = false;
     });
   });
 
+  document.querySelectorAll('input[name="brand_theme"]').forEach(function(radio){
+    radio.addEventListener('change', function(){
+      document.querySelectorAll('.brand-theme-card').forEach(function(card){
+        card.classList.remove('border-primary', 'bg-primary/5');
+        card.classList.add('border-slate-200', 'dark:border-zinc-700');
+        var badge = card.querySelector('[data-theme-active-badge]');
+        if (badge) badge.remove();
+      });
+      var label = this.closest('.brand-theme-card');
+      if (label) {
+        label.classList.add('border-primary', 'bg-primary/5');
+        label.classList.remove('border-slate-200', 'dark:border-zinc-700');
+        if (!label.querySelector('[data-theme-active-badge]')) {
+          var row = label.querySelector('.flex.items-start') || label;
+          var span = document.createElement('span');
+          span.setAttribute('data-theme-active-badge', '1');
+          span.className = 'shrink-0 rounded-full bg-primary text-on-primary text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 leading-none whitespace-nowrap';
+          span.textContent = 'Selected';
+          if (row && row !== label) row.appendChild(span);
+          else label.appendChild(span);
+        }
+      }
+    });
+  });
+
+  function escAttr(s){
+    return String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+  function setPreviewImg(el, url, cover){
+    if (!el || !url) return;
+    el.innerHTML = '<img src="' + escAttr(url) + '" alt="" class="w-full h-full ' + (cover ? 'object-cover' : 'object-contain') + '"/>';
+  }
   function uploadAsset(type, fileInput, previewEl){
     if (!fileInput.files || !fileInput.files[0]) return Promise.resolve();
     var fd = new FormData();
     fd.append('type', type);
     fd.append('file', fileInput.files[0]);
     return fetch('/api/admin/upload-site-asset.php', { method: 'POST', credentials: 'same-origin', body: fd })
-      .then(function(r){ return r.json(); })
-      .then(function(res){
+      .then(function(r){ return r.json().then(function(res){ return { ok: r.ok, res: res }; }); })
+      .then(function(pack){
+        var res = pack.res || {};
         if (res.success && res.data && res.data.url && previewEl) {
-          previewEl.innerHTML = '<img src="' + res.data.url + '" alt="" class="w-full h-full object-contain"/>';
+          setPreviewImg(previewEl, res.data.url, false);
+        } else if (!res.success) {
+          showMsg(document.getElementById('settings-branding-msg'), res.error || 'Upload failed', false);
         }
         return res;
+      })
+      .catch(function(){
+        showMsg(document.getElementById('settings-branding-msg'), 'Upload failed.', false);
+        return { success: false };
       });
   }
 
@@ -438,20 +648,80 @@ include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
       }
     });
   });
-  document.getElementById('settings-modal-image-input').addEventListener('change', function(){
-    var p = document.getElementById('settings-modal-image-preview');
-    uploadAsset('modal_image', this, p).then(function(res){
-      if (res && res.success) {
-        fetch('/api/admin/site-settings.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ homepage_modal_image: res.data.url }) });
-      }
-    });
-  });
   document.getElementById('settings-header-image-input').addEventListener('change', function(){
     var p = document.getElementById('settings-header-image-preview');
     uploadAsset('header_image', this, p).then(function(res){
       if (res && res.success) {
         fetch('/api/admin/site-settings.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ header_image: res.data.url }) });
       }
+    });
+  });
+  var founderInput = document.getElementById('settings-founder-image-input');
+  if (founderInput) {
+    founderInput.addEventListener('change', function(){
+      var p = document.getElementById('settings-founder-image-preview');
+      var hidden = document.getElementById('settings-founder-image-value');
+      uploadAsset('founder_image', this, p).then(function(res){
+        if (res && res.success && res.data && res.data.url) {
+          if (hidden) hidden.value = res.data.url;
+          if (p) p.innerHTML = '<img src="' + escAttr(res.data.url) + '" alt="Founder" class="w-full h-full object-cover"/>';
+        }
+      });
+    });
+  }
+  var founderClear = document.getElementById('settings-founder-image-clear');
+  if (founderClear) {
+    founderClear.addEventListener('click', function(){
+      var hidden = document.getElementById('settings-founder-image-value');
+      var p = document.getElementById('settings-founder-image-preview');
+      var input = document.getElementById('settings-founder-image-input');
+      if (hidden) hidden.value = '';
+      if (input) input.value = '';
+      if (p) p.innerHTML = '<span class="material-symbols-outlined text-slate-400">person</span>';
+      fetch('/api/admin/site-settings.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ about_founder_image: '' })
+      });
+    });
+  }
+
+  var heroFallbacks = <?php echo json_encode($heroFallbacks); ?>;
+  var heroUploadToken = { 1: 0, 2: 0, 3: 0 };
+  [1, 2, 3].forEach(function(n){
+    var input = document.getElementById('settings-hero-slide-' + n + '-input');
+    if (!input) return;
+    input.addEventListener('change', function(){
+      var p = document.getElementById('settings-hero-slide-' + n + '-preview');
+      var hidden = document.getElementById('settings-hero-slide-' + n + '-value');
+      var token = ++heroUploadToken[n];
+      uploadAsset('hero_slide_' + n, this, p).then(function(res){
+        if (token !== heroUploadToken[n]) return; // cleared/superseded
+        if (res && res.success && res.data && res.data.url) {
+          if (hidden) hidden.value = res.data.url;
+          setPreviewImg(p, res.data.url, true);
+          var payload = {};
+          payload['homepage_hero_slide_' + n] = res.data.url;
+          fetch('/api/admin/site-settings.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(payload) });
+        }
+      });
+    });
+  });
+  document.querySelectorAll('.settings-hero-clear').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var n = parseInt(this.getAttribute('data-hero-slide'), 10);
+      heroUploadToken[n] = (heroUploadToken[n] || 0) + 1;
+      var hidden = document.getElementById('settings-hero-slide-' + n + '-value');
+      var p = document.getElementById('settings-hero-slide-' + n + '-preview');
+      var input = document.getElementById('settings-hero-slide-' + n + '-input');
+      if (hidden) hidden.value = '';
+      if (input) input.value = '';
+      var fb = heroFallbacks[n] || '';
+      if (p && fb) setPreviewImg(p, fb, true);
+      var payload = {};
+      payload['homepage_hero_slide_' + n] = '';
+      fetch('/api/admin/site-settings.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(payload) });
     });
   });
 

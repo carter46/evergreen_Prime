@@ -7,8 +7,8 @@
 </div>
 <div class="flex flex-wrap justify-center gap-md">
 <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-institutional-blue hover:underline transition-colors" href="/legal_centre#privacy">Privacy Policy</a>
-<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-institutional-blue hover:underline transition-colors" href="/legal_centre#terms">Terms of Use</a>
-<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-institutional-blue hover:underline transition-colors" href="/legal_centre#risk-disclosure">Disclosures</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-institutional-blue hover:underline transition-colors" href="/legal_centre#tos">Terms of Use</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-institutional-blue hover:underline transition-colors" href="/legal_centre#risks">Disclosures</a>
 <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-institutional-blue hover:underline transition-colors" href="/help_centre">Help Center</a>
 </div>
 </div>

@@ -8,82 +8,86 @@ $pageTitle = $pageTitle ?? get_site_name();
 <title><?php echo htmlspecialchars($pageTitle); ?></title>
 <?php output_favicon_tags(); ?>
 <?php output_site_brand_meta_tags(); ?>
+<?php output_brand_theme_css(); ?>
 <?php require_once __DIR__ . '/pwa-head.php'; ?>
 <?php if (!defined('BB_TV_MINI_CHART_SCRIPT')) { define('BB_TV_MINI_CHART_SCRIPT', true); ?>
 <script type="module" src="https://widgets.tradingview-widget.com/w/en/tv-mini-chart.js"></script>
 <?php } ?>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&amp;family=Inter:wght@400;600&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<?php require_once __DIR__ . '/icons-assets.php'; ?>
 <script id="tailwind-config">
 tailwind.config = {
   darkMode: "class",
   theme: {
     extend: {
       colors: {
-        fidelityGreen: '#337722',
-        fidelityGreenHover: '#285e1b',
-        fidelityLightGreen: '#f4f9f2',
+        fidelityGreen: 'rgb(var(--brand-button-rgb) / <alpha-value>)',
+        fidelityGreenHover: 'rgb(var(--brand-button-hover-rgb) / <alpha-value>)',
+        fidelityLightGreen: 'var(--brand-light-tint)',
         fidelityGray: '#666666',
         fidelityDark: '#333333',
-        'fidelity-green': '#337722',
+        'fidelity-green': 'rgb(var(--brand-button-rgb) / <alpha-value>)',
+
         'on-tertiary-fixed': '#3d0023',
-        'on-primary': '#ffffff',
-        'on-primary-container': '#b1fd96',
+        'on-primary': 'var(--brand-on-primary)',
+        'on-primary-container': 'var(--brand-on-primary-container)',
         'on-secondary-fixed': '#001e2f',
-        'on-primary-fixed': '#022100',
-        'inverse-primary': '#8fd977',
-        'surface-container-highest': '#dfe3e8',
-        'background': '#f7f9ff',
-        'primary-fixed-dim': '#8fd977',
-        'institutional-blue': '#0078AE',
-        'primary-fixed': '#aaf690',
-        'surface-bright': '#f7f9ff',
+        'on-primary-fixed': 'var(--brand-on-primary-fixed)',
+        'inverse-primary': 'var(--brand-inverse-primary)',
+        'surface-container-highest': 'var(--brand-surface-highest)',
+        'background': 'var(--brand-bg)',
+        'primary-fixed-dim': 'var(--brand-primary-fixed-dim)',
+        'institutional-blue': 'rgb(var(--brand-institutional-rgb) / <alpha-value>)',
+        'primary-fixed': 'var(--brand-primary-fixed)',
+        'surface-bright': 'var(--brand-surface-bright)',
         'inverse-surface': '#2d3135',
-        'error': '#ba1a1a',
-        'on-background': '#181c20',
-        'surface-container-high': '#e5e8ee',
-        'surface': '#f7f9ff',
+        'error': 'var(--brand-error)',
+        'on-background': 'var(--brand-on-background)',
+        'surface-container-high': 'var(--brand-surface-high)',
+        'surface': 'var(--brand-surface)',
         'on-tertiary-container': '#ffe2eb',
         'on-tertiary-fixed-variant': '#7e2253',
         'tertiary-fixed': '#ffd8e6',
-        'surface-container-low': '#f1f4fa',
-        'outline-variant': '#c0c9b8',
+        'surface-container-low': 'var(--brand-surface-low)',
+        'outline-variant': 'var(--brand-outline-variant)',
         'inverse-on-surface': '#eef1f7',
-        'surface-variant': '#dfe3e8',
-        'surface-container-lowest': '#ffffff',
-        'outline': '#717a6b',
-        'on-secondary-container': '#005076',
+        'surface-variant': 'var(--brand-surface-highest)',
+        'surface-container-lowest': 'var(--brand-surface-lowest)',
+        'outline': 'var(--brand-outline)',
+        'on-secondary-container': 'var(--brand-on-surface-variant)',
         'deep-onyx': '#000000',
-        'primary': '#185e08',
+        'primary': 'rgb(var(--brand-primary-rgb) / <alpha-value>)',
         'secondary-fixed-dim': '#8cceff',
-        'on-surface': '#181c20',
+        'on-surface': 'var(--brand-on-surface)',
         'tertiary-container': '#a94576',
         'tertiary-fixed-dim': '#ffb0d0',
         'secondary-fixed': '#cae6ff',
         'tertiary': '#8b2d5d',
-        'primary-container': '#337722',
-        'surface-tint': '#286c18',
-        'surface-gray': '#E9E9E9',
+        'primary-container': 'rgb(var(--brand-button-rgb) / <alpha-value>)',
+        'surface-tint': 'rgb(var(--brand-button-rgb) / <alpha-value>)',
+        'surface-gray': 'var(--brand-surface-gray)',
         'on-secondary-fixed-variant': '#004b6f',
-        'surface-dim': '#d7dae0',
-        'error-container': '#ffdad6',
+        'surface-dim': 'var(--brand-surface-dim)',
+        'error-container': 'var(--brand-error-container)',
         'secondary-container': '#70c4fe',
-        'on-error': '#ffffff',
-        'on-primary-fixed-variant': '#0d5300',
-        'surface-container': '#ebeef4',
+        'on-error': 'var(--brand-on-error)',
+        'on-primary-fixed-variant': 'var(--brand-on-primary-fixed-variant)',
+        'surface-container': 'var(--brand-surface-container)',
         'on-secondary': '#ffffff',
-        'on-surface-variant': '#41493c',
-        'secondary': '#006492',
-        'on-error-container': '#93000a',
+        'on-surface-variant': 'var(--brand-on-surface-variant)',
+        'secondary': 'var(--brand-secondary)',
+        'on-error-container': 'var(--brand-on-error-container)',
         'on-tertiary': '#ffffff',
-        'border-low': '#e5e7eb',
-        'text-primary': '#181c20',
+        'border-low': 'var(--brand-surface-gray)',
+        'text-primary': 'var(--brand-on-surface)',
         'text-secondary': '#6b7280',
-        'text-text-primary': '#181c20',
+        'text-text-primary': 'var(--brand-on-surface)',
         'text-text-secondary': '#6b7280',
-        'bg-subtle': '#f3f4f6',
-        'success': '#337722'
+        'bg-subtle': 'var(--brand-surface-muted)',
+        'success': 'rgb(var(--brand-success-rgb) / <alpha-value>)',
+        'brand-feature': 'var(--brand-feature)',
+        'brand-feature-fg': 'var(--brand-feature-fg)'
       },
       borderRadius: {
         DEFAULT: '0.125rem',
@@ -156,20 +160,12 @@ tailwind.config = {
   color: inherit;
 }
 body.marketing-page {
-  background-color: #ffffff;
+  background-color: var(--brand-surface-lowest, #ffffff);
   color: #333333;
   -webkit-font-smoothing: antialiased;
 }
 .border-border-low {
-  border-color: #e5e7eb;
-}
-.btn-get-started {
-  background: #337722;
-  color: #ffffff;
-  box-shadow: 0 2px 8px rgba(51, 119, 34, 0.2);
-}
-.btn-get-started:hover {
-  background: #285e1b;
+  border-color: var(--brand-surface-gray, #e5e7eb);
 }
 .pulse-live {
   box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
@@ -182,9 +178,6 @@ body.marketing-page {
 }
 .text-glow {
   text-shadow: none;
-}
-.market-hero-glow {
-  background: radial-gradient(ellipse 80% 60% at 20% 50%, rgba(51, 119, 34, 0.08), transparent);
 }
 .market-ticker-scroll {
   animation: ticker 30s linear infinite;
@@ -201,10 +194,6 @@ body.marketing-page {
 body.overflow-x-hidden {
   overflow-x: clip !important;
 }
-.material-symbols-outlined {
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-  vertical-align: middle;
-}
 .bento-grid {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
@@ -213,7 +202,7 @@ body.overflow-x-hidden {
 .glass-card {
   background: rgba(255, 255, 255, 0.8);
   backdrop-filter: blur(12px);
-  border: 1px solid #E9E9E9;
+  border: 1px solid var(--brand-surface-gray, #E9E9E9);
 }
 .hover-lift {
   transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
@@ -221,12 +210,6 @@ body.overflow-x-hidden {
 .hover-lift:hover {
   transform: translateY(-4px);
   box-shadow: 0 4px 20px rgba(0,0,0,0.05);
-}
-.hero-gradient {
-  background: linear-gradient(90deg, #f7f9ff 0%, #ffffff 100%);
-}
-.fidelity-header-green {
-  background-color: #337722;
 }
 .bento-card {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);

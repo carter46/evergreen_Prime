@@ -92,7 +92,7 @@ include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
 </div>
 <div id="broadcast-message" class="text-sm hidden"></div>
 <div class="flex flex-col sm:flex-row gap-3">
-  <button type="submit" class="sm:w-auto px-6 py-2 bg-primary text-slate-900 font-bold rounded-lg flex items-center justify-center gap-2 hover:opacity-90 transition-opacity">
+  <button type="submit" class="sm:w-auto px-6 py-2 bg-primary text-on-primary font-bold rounded-lg flex items-center justify-center gap-2 hover:opacity-90 transition-opacity">
     <span class="material-symbols-outlined text-base">send</span> Send Email
   </button>
 </div>
@@ -239,7 +239,7 @@ include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
         var bodyContent = e.is_html ? (e.body || '') : esc(e.body || '').replace(/\n/g, '<br>');
         var html = '<div class="text-sm text-slate-700 dark:text-slate-300 space-y-1"><div><span class="font-bold">From:</span> ' + fromStr + '</div><div><span class="font-bold">To:</span> ' + toStr + '</div></div><div class="text-xs text-slate-500">' + esc(e.date || '') + '</div><div class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed" id="mail-modal-content">' + bodyContent + '</div>';
         if (folder === 'INBOX' && ((e.reply_to && e.reply_to.email) || (e.from && e.from.email))) {
-          html += '<div class="pt-2 border-t border-slate-100 dark:border-zinc-700" data-reply-folder="INBOX" data-reply-uid="' + esc(String(uid)) + '"><label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Reply</label><textarea id="reply-body" class="w-full bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg p-3 text-sm" rows="5" placeholder="Type your reply…"></textarea><div class="flex items-center gap-3 mt-3"><button type="button" id="reply-send" class="px-4 py-2 bg-primary text-slate-900 font-bold rounded-lg hover:opacity-90">Send Reply</button><div id="reply-msg" class="text-sm hidden"></div></div>';
+          html += '<div class="pt-2 border-t border-slate-100 dark:border-zinc-700" data-reply-folder="INBOX" data-reply-uid="' + esc(String(uid)) + '"><label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Reply</label><textarea id="reply-body" class="w-full bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg p-3 text-sm" rows="5" placeholder="Type your reply…"></textarea><div class="flex items-center gap-3 mt-3"><button type="button" id="reply-send" class="px-4 py-2 bg-primary text-on-primary font-bold rounded-lg hover:opacity-90">Send Reply</button><div id="reply-msg" class="text-sm hidden"></div></div>';
         }
         body.innerHTML = html;
       })

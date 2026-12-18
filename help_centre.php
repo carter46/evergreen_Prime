@@ -2,12 +2,15 @@
 require_once __DIR__ . '/includes/helpers.php';
 require_once __DIR__ . '/includes/blog-posts.php';
 $siteName = get_site_name();
+$contactEmail = get_site_setting('contact_email', '') ?: '';
+$officeTitle = trim((string) (get_site_setting('office_title', '') ?? ''));
+$officeAddress = trim((string) (get_site_setting('office_address', '') ?? ''));
 $pageTitle = 'Customer Service | ' . $siteName;
 $helpBlogSlugs = ['managing-market-volatility', 'diversify-across-asset-classes', 'what-is-an-ira', 'three-as-of-saving'];
 $helpBlogPosts = get_blog_posts_by_slugs($helpBlogSlugs);
 ?>
 <!DOCTYPE html>
-<html class="light" lang="en">
+<html <?php echo brand_html_attrs('light'); ?>>
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -91,18 +94,34 @@ $helpBlogPosts = get_blog_posts_by_slugs($helpBlogSlugs);
 </div>
 <a href="/live_chat" class="sm:ml-auto px-6 py-2 border border-fidelity-green text-fidelity-green font-label-md rounded-xl whitespace-nowrap">Ask Now</a>
 </div>
+<?php if ($contactEmail !== ''): ?>
 <div class="flex flex-col sm:flex-row items-start sm:items-center gap-md p-md bg-white rounded-xl border border-surface-gray">
-<span class="material-symbols-outlined text-on-surface text-3xl">call</span>
+<span class="material-symbols-outlined text-on-surface text-3xl">mail</span>
 <div class="flex-grow">
-<h4 class="font-label-md text-label-md uppercase text-on-surface-variant">Call Us</h4>
-<p class="font-headline-md text-headline-md text-xl">800-343-3548</p>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Standard rates may apply</p>
+<h4 class="font-label-md text-label-md uppercase text-on-surface-variant">Email Us</h4>
+<p class="font-headline-md text-headline-md text-xl"><?php echo htmlspecialchars($contactEmail); ?></p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">We typically respond within one business day</p>
 </div>
-<a href="tel:8003433548" class="sm:ml-auto px-6 py-2 border border-on-surface text-on-surface font-label-md rounded-xl whitespace-nowrap">Call Now</a>
+<a href="mailto:<?php echo htmlspecialchars($contactEmail); ?>" class="sm:ml-auto px-6 py-2 border border-on-surface text-on-surface font-label-md rounded-xl whitespace-nowrap">Email Now</a>
+</div>
+<?php endif; ?>
+<?php if ($officeTitle !== '' || $officeAddress !== ''): ?>
+<div class="flex flex-col sm:flex-row items-start sm:items-center gap-md p-md bg-white rounded-xl border border-surface-gray">
+<span class="material-symbols-outlined text-on-surface text-3xl">location_on</span>
+<div class="flex-grow">
+<h4 class="font-label-md text-label-md uppercase text-on-surface-variant">Office</h4>
+<?php if ($officeTitle !== ''): ?>
+<p class="font-headline-md text-headline-md text-xl"><?php echo htmlspecialchars($officeTitle); ?></p>
+<?php endif; ?>
+<?php if ($officeAddress !== ''): ?>
+<p class="font-body-sm text-body-sm text-on-surface-variant"><?php echo nl2br(htmlspecialchars(str_replace(['<br/>','<br>','<br />'], "\n", $officeAddress))); ?></p>
+<?php endif; ?>
 </div>
 </div>
+<?php endif; ?>
 </div>
-<div class="lg:w-1/2 w-full h-[400px] rounded-2xl overflow-hidden shadow-xl border border-white bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBpobIyY29t2qZhqxzEyO83xDK8P63gx-8dasloYIJqD8pj6FPW9466A6IUa1cYn-o5Sbz_H5H9sGEVaO8M2ZyiK6fU-ktjBmi8VjmArSBBA8YJCFHY6KqpNp7x0EfRetrVkKRP6jw1T5LevRDniRffSVvSYavyiEzpGxzlQiWljcMa5k2Yl6umo1UI9xbCVY5IZUsZJhXQOka1iq577KbcTD5BknnaPlC7feWmS-lEfcRFb6Gsd3HZbQ');"></div>
+</div>
+<div class="lg:w-1/2 w-full h-[400px] rounded-2xl overflow-hidden shadow-xl border border-white bg-cover bg-center" style="background-image: url('/uploads/images/external/ext_6642d9d72514.jpg');"></div>
 </div>
 </div>
 </section>

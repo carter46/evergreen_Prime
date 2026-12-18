@@ -56,7 +56,7 @@ include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
 <tr class="hover:bg-primary/5 transition-colors">
 <td class="px-6 py-4">
 <p class="text-sm font-bold"><?php echo htmlspecialchars($k['name'] ?: $k['email']); ?></p>
-<p class="text-[10px] text-slate-500"><?php echo htmlspecialchars($k['email']); ?> / BB-<?php echo (int)$k['user_id']; ?></p>
+<p class="text-[10px] text-slate-500"><?php echo htmlspecialchars($k['email']); ?> / EP-<?php echo (int)$k['user_id']; ?></p>
 </td>
 <td class="px-6 py-4 text-sm"><?php echo htmlspecialchars(ucfirst(str_replace('_', ' ', $k['document_type']))); ?></td>
 <td class="px-6 py-4 text-xs text-slate-500"><?php echo date('M j, Y H:i', strtotime($k['created_at'])); ?></td>

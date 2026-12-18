@@ -49,6 +49,14 @@ if ($paymentMethodId > 0) {
         echo json_encode(['success' => false, 'error' => 'Invalid payment method']);
         exit;
     }
+    if (($method['method_type'] ?? '') === 'crypto') {
+        $addr = trim((string) ($method['wallet_address'] ?? $method['address'] ?? ''));
+        if ($addr === '' || stripos($addr, 'REPLACE_WITH_') === 0) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'error' => 'This deposit method is not configured yet']);
+            exit;
+        }
+    }
 } elseif ($currency !== '') {
     $stmt = $pdo->prepare(
         "SELECT pm.id FROM payment_methods pm

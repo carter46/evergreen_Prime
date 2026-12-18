@@ -6,19 +6,19 @@ $legalEmail = get_site_setting('legal_email', $contactEmail);
 $pageTitle = 'Legal Center | ' . $siteName;
 ?>
 <!DOCTYPE html>
-<html class="light scroll-smooth" lang="en">
+<html <?php echo brand_html_attrs('light scroll-smooth'); ?>>
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <?php require_once __DIR__ . '/includes/marketing-head.php'; ?>
 <style>
-body { background-color: #f7f9ff; scroll-behavior: smooth; }
+body { background-color: var(--brand-bg); scroll-behavior: smooth; }
 .legal-card {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
-  border: 1px solid #E9E9E9;
+  border: 1px solid var(--brand-surface-gray);
 }
 .legal-nav-link {
-  color: #41493c;
+  color: var(--brand-on-surface-variant);
   border-radius: 0.5rem;
   padding: 0.75rem 1rem;
   display: flex;
@@ -27,11 +27,11 @@ body { background-color: #f7f9ff; scroll-behavior: smooth; }
   transition: background-color 0.15s, color 0.15s;
 }
 .legal-nav-link:hover {
-  background: #e5e8ee;
+  background: var(--brand-surface-high);
 }
 .legal-nav-link.is-active {
-  background: #70c4fe;
-  color: #005076;
+  background: var(--brand-button);
+  color: var(--brand-on-primary);
   font-weight: 700;
 }
 .legal-anchor { scroll-margin-top: 6.5rem; }
@@ -276,7 +276,12 @@ Our compliance and support teams are available to answer your questions regardin
 <script>
 (function () {
   var sections = ['tos', 'privacy', 'risks'];
+  var aliases = { terms: 'tos', protection: 'risks', 'risk-disclosure': 'risks', security: 'risks' };
   var navLinks = document.querySelectorAll('[data-legal-nav]');
+  var hash = (location.hash || '').replace('#', '');
+  if (aliases[hash]) {
+    location.replace('#' + aliases[hash]);
+  }
 
   function setActive(id) {
     navLinks.forEach(function (link) {

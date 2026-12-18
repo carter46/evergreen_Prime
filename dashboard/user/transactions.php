@@ -70,7 +70,7 @@ include __DIR__ . '/../../includes/dashboard/user-page-title.php';
 </div>
 </td>
 <td class="px-3 sm:px-6 py-3 sm:py-4 text-sm font-medium"><?php echo htmlspecialchars($tx['currency']); ?></td>
-<td class="px-3 sm:px-6 py-3 sm:py-4 text-right text-sm font-bold whitespace-nowrap <?php echo $isIncoming ? 'text-success' : 'text-critical'; ?>"><?php echo $isIncoming ? '+' : '-'; ?><?php echo format_usd_amount($displayAmt); ?></td>
+<td class="px-3 sm:px-6 py-3 sm:py-4 text-right text-sm font-bold whitespace-nowrap <?php echo $isIncoming ? 'text-success' : 'text-critical'; ?>"><?php echo $isIncoming ? '+' : '-'; ?>$<?php echo format_usd_amount($displayAmt); ?></td>
 <td class="hidden sm:table-cell px-3 sm:px-6 py-3 sm:py-4 text-center">
 <span class="px-2 py-1 <?php echo $statusClass; ?> text-[10px] font-bold rounded-full uppercase"><?php echo htmlspecialchars($tx['status']); ?></span>
 </td>

@@ -79,7 +79,7 @@ try {
 $pageTitle = $siteName . ' | Admin User Directory';
 require_once __DIR__ . '/../../includes/dashboard/admin-layout-start.php';
 $pageHeading = 'User Directory';
-$pageSubtitle = 'Manage and monitor ' . number_format($pagination['total']) . ' platform users';
+$pageSubtitle = 'Manage and monitor ' . number_format($pagination['total']) . ' platform user' . ((int) $pagination['total'] === 1 ? '' : 's');
 include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
 ?>
 <div class="flex justify-end mb-6">
@@ -115,7 +115,7 @@ include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
 <thead class="bg-slate-50 dark:bg-zinc-800/50 border-b border-slate-200 dark:border-zinc-800">
 <tr>
 <th class="px-6 py-4 w-10">
-<input class="rounded border-slate-300 text-primary focus:ring-primary" type="checkbox"/>
+<input class="rounded border-slate-300 text-primary focus:ring-primary" type="checkbox" id="user-select-all" aria-label="Select all users"/>
 </th>
 <th class="px-6 py-4 font-semibold text-slate-600 dark:text-zinc-400">Name</th>
 <th class="px-6 py-4 font-semibold text-slate-600 dark:text-zinc-400">Total Balance</th>
@@ -227,24 +227,24 @@ $baseUrl = '/dashboard/admin/users' . ($q ? '?' . $q . '&' : '?');
 <!-- Floating Batch Actions Bar (Visible when rows selected) -->
 <div id="batch-actions-bar" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-zinc-900 dark:bg-zinc-800 text-white px-6 py-4 rounded-full shadow-2xl flex items-center gap-6 z-50 hidden">
 <div class="flex items-center gap-2 pr-6 border-r border-zinc-700">
-<span class="bg-primary text-background-dark w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold">1</span>
-<span class="text-sm font-medium">User Selected</span>
+<span id="batch-selected-count" class="bg-primary text-background-dark w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold">1</span>
+<span id="batch-selected-label" class="text-sm font-medium">User Selected</span>
 </div>
 <div class="flex items-center gap-4">
-<button class="flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors">
+<button type="button" id="batch-send-email" class="flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors">
 <span class="material-symbols-outlined text-lg">mail</span>
                 Send Email
             </button>
-<button class="flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors">
+<button type="button" id="batch-adjust-balance" class="flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors">
 <span class="material-symbols-outlined text-lg">account_balance_wallet</span>
                 Adjust Balance
             </button>
-<button class="flex items-center gap-2 text-sm font-medium text-red-400 hover:text-red-300 transition-colors">
+<button type="button" id="batch-delete-users" class="flex items-center gap-2 text-sm font-medium text-red-400 hover:text-red-300 transition-colors">
 <span class="material-symbols-outlined text-lg">delete</span>
                 Delete
             </button>
 </div>
-<button class="ml-4 p-1 hover:bg-zinc-700 rounded-full text-zinc-400">
+<button type="button" id="batch-actions-close" class="ml-4 p-1 hover:bg-zinc-700 rounded-full text-zinc-400" aria-label="Clear selection">
 <span class="material-symbols-outlined text-sm">close</span>
 </button>
 </div>
@@ -593,6 +593,72 @@ if (addUserAvatarInput) addUserAvatarInput.addEventListener('change', function()
     r.readAsDataURL(file);
   } else { p.innerHTML = '<span class="material-symbols-outlined text-zinc-400">person</span>'; }
 });
+
+function selectedUserIds() {
+  return Array.prototype.map.call(document.querySelectorAll('.user-checkbox:checked'), function(cb) {
+    var row = cb.closest('[data-user-id]');
+    return row ? row.getAttribute('data-user-id') : '';
+  }).filter(Boolean);
+}
+function syncBatchBar() {
+  var ids = selectedUserIds();
+  var bar = document.getElementById('batch-actions-bar');
+  var countEl = document.getElementById('batch-selected-count');
+  var labelEl = document.getElementById('batch-selected-label');
+  var selectAll = document.getElementById('user-select-all');
+  var boxes = document.querySelectorAll('.user-checkbox');
+  if (countEl) countEl.textContent = String(ids.length);
+  if (labelEl) labelEl.textContent = ids.length === 1 ? 'User Selected' : 'Users Selected';
+  if (bar) bar.classList.toggle('hidden', ids.length === 0);
+  if (selectAll) selectAll.checked = boxes.length > 0 && ids.length === boxes.length;
+}
+document.querySelectorAll('.user-checkbox').forEach(function(cb){
+  cb.addEventListener('change', syncBatchBar);
+});
+var selectAllBox = document.getElementById('user-select-all');
+if (selectAllBox) {
+  selectAllBox.addEventListener('change', function(){
+    document.querySelectorAll('.user-checkbox').forEach(function(cb){ cb.checked = selectAllBox.checked; });
+    syncBatchBar();
+  });
+}
+var batchClose = document.getElementById('batch-actions-close');
+if (batchClose) {
+  batchClose.addEventListener('click', function(){
+    document.querySelectorAll('.user-checkbox').forEach(function(cb){ cb.checked = false; });
+    if (selectAllBox) selectAllBox.checked = false;
+    syncBatchBar();
+  });
+}
+var batchEmail = document.getElementById('batch-send-email');
+if (batchEmail) {
+  batchEmail.addEventListener('click', function(){
+    window.location.href = '/dashboard/admin/communication';
+  });
+}
+var batchAdjust = document.getElementById('batch-adjust-balance');
+if (batchAdjust) {
+  batchAdjust.addEventListener('click', function(){
+    var ids = selectedUserIds();
+    if (!ids.length) return;
+    loadUser(ids[0]);
+  });
+}
+var batchDelete = document.getElementById('batch-delete-users');
+if (batchDelete) {
+  batchDelete.addEventListener('click', function(){
+    var ids = selectedUserIds();
+    if (!ids.length) return;
+    if (!confirm('Permanently delete ' + ids.length + ' selected user' + (ids.length === 1 ? '' : 's') + '? This cannot be undone.')) return;
+    Promise.all(ids.map(function(id){
+      return fetch('/api/admin/users.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', user_id: id }) }).then(function(r){ return r.json(); });
+    })).then(function(results){
+      var failed = results.filter(function(res){ return !res.success; });
+      if (failed.length) alert(failed[0].error || 'Some users could not be deleted');
+      window.location.reload();
+    }).catch(function(){ alert('Error'); });
+  });
+}
 
 document.querySelectorAll('.user-edit-btn').forEach(function(btn){
   btn.addEventListener('click', function(e){ e.stopPropagation(); var id = btn.getAttribute('data-user-id'); if (id) loadUser(id); });

@@ -16,7 +16,7 @@ $wealthBlogPosts = get_blog_posts_by_slugs($wealthBlogSlugs);
 $wealthFeaturedPosts = array_slice($wealthBlogPosts, 0, 3);
 ?>
 <!DOCTYPE html>
-<html class="light" lang="en">
+<html <?php echo brand_html_attrs('light'); ?>>
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -29,7 +29,7 @@ $wealthFeaturedPosts = array_slice($wealthBlogPosts, 0, 3);
 <!-- Hero Section -->
 <section class="relative h-[600px] flex items-center overflow-hidden">
 <div class="absolute inset-0 z-0">
-<img class="w-full h-full object-cover" alt="Wealth management hero" src="https://lh3.googleusercontent.com/aida/AP1WRLsR85l8D372eDfmXNecliBwLlDNuClsvxZfCboMYaypMvuFgDsGI-B6DWB4WOe0EXzPpM48VEV5xcMs8kHhEjMEg6S0O0I278DWma30sPUtCImTb_B8LymGEk1O8SGNIeQVqsVdnAiKFa52sNIQHBpJuJ8TUe8-Xyaz-92n1zhsJdoq6HV_QF2Gpbjk3HNg1fAIj0qulpJdo3ght8vFXm-1a09gkq8ARe81WtvKuUsT96mCkW2zH8-i2S0o"/>
+<img class="w-full h-full object-cover" alt="Wealth management hero" src="/uploads/images/happy-couple-with-two-children.jpg"/>
 <div class="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-transparent"></div>
 </div>
 <div class="relative z-10 w-full px-margin-desktop max-w-[1152px] mx-auto">
@@ -147,7 +147,7 @@ $wealthFeaturedPosts = array_slice($wealthBlogPosts, 0, 3);
 <section class="py-lg bg-on-surface text-white">
 <div class="max-w-[1152px] mx-auto px-margin-desktop flex flex-col md:flex-row items-center gap-lg">
 <div class="flex-shrink-0 bg-white p-sm rounded-lg">
-<img class="w-24 h-24 object-contain" alt="Kiplinger Readers Choice Award" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAPnyfEwK6_jjCUdf9Xd7kw2S4J6ethZcT8E5mByV8_4FWOAsaQyyB9hOFmQLJdFhHMhm0YY8Z1k-inlwf5XC6h7fNtlZ28tOURA1MWqvn7Ktq8yqFLGPhuw2xwJoh7QjQUwZTO-BE153P-FDD9j1FGpsbvCRR0dffxtQcgy3JB5Qcatp_QotvMiL7CbKi0p9Wsn9s7IBddXa3lSL4fWc9ZwpB9Xz9ddkTdIZ_bskZRaCMStdVn06OcwQ"/>
+<img class="w-24 h-24 object-contain" alt="Kiplinger Readers Choice Award" src="/uploads/images/external/ext_11511e05e428.jpg"/>
 </div>
 <div>
 <h3 class="font-headline-md text-headline-md mb-xs">Award-winning service that sets us apart</h3>
@@ -207,7 +207,7 @@ $wealthFeaturedPosts = array_slice($wealthBlogPosts, 0, 3);
 <p class="font-body-lg text-body-lg text-white/90 mb-lg max-w-2xl mx-auto">A conversation with an advisor is the first step to helping you find the right approach to reach your life's ambitions.</p>
 <div class="flex flex-wrap justify-center gap-md">
 <a href="<?php echo htmlspecialchars($helpCentreUrl); ?>" class="inline-block bg-white text-fidelity-green px-xl py-md rounded font-label-md text-[16px] font-bold hover:bg-surface-gray transition-all shadow-xl active:scale-95">Find an advisor</a>
-<button class="border-2 border-white text-white px-xl py-md rounded font-label-md text-[16px] font-bold hover:bg-white/10 transition-all active:scale-95">Call 800-343-3548</button>
+<a href="/live_chat" class="inline-block border-2 border-white text-white px-xl py-md rounded font-label-md text-[16px] font-bold hover:bg-white/10 transition-all active:scale-95">Contact support</a>
 </div>
 </div>
 </section>

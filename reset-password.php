@@ -5,7 +5,7 @@ $pageTitle = 'Set New Password | ' . $siteName;
 $authHeaderLink = ['href' => '/login', 'label' => 'Log In'];
 ?>
 <!DOCTYPE html>
-<html class="light" lang="en">
+<html <?php echo brand_html_attrs('light'); ?>>
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>

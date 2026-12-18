@@ -1,25 +1,26 @@
 <?php require_once __DIR__ . '/includes/helpers.php'; $siteName = get_site_name(); ?>
 <!DOCTYPE html>
-<html lang="en">
+<html <?php echo brand_html_attrs('light'); ?>>
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <?php
 $pageTitle = 'Live Chat | ' . $siteName;
 require_once __DIR__ . '/includes/marketing-head.php';
+$liveChatAccent = get_brand_button_color();
 ?>
 <style>
-        .smartsupp-widget {
-            --smartsupp-primary-color: #ffc35c !important;
-        }
-    </style>
+.smartsupp-widget {
+  --smartsupp-primary-color: <?php echo htmlspecialchars($liveChatAccent); ?> !important;
+}
+</style>
 </head>
 <body class="marketing-page font-body-md text-body-md overflow-x-hidden">
 <?php $currentPage = 'live_chat'; require_once __DIR__ . '/includes/marketing-header.php'; ?>
 <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
 <div class="bg-white rounded-2xl shadow-xl border border-gray-200 p-8">
 <h1 class="text-3xl font-bold mb-6 flex items-center gap-3">
-<span class="material-icons text-primary">forum</span>
+<span class="material-symbols-outlined text-primary">forum</span>
 Live Chat — <?php echo htmlspecialchars($siteName); ?>
 </h1>
 <div class="bg-gray-50 rounded-xl p-6 mb-6">

@@ -108,9 +108,6 @@ function format_payment_method_row(array $row, bool $forAdmin = false): array
         $method['card_holder_name'] = $row['card_holder_name'] ?? null;
         $method['card_number'] = $row['card_number'] ?? null;
         $method['card_expiry'] = $row['card_expiry'] ?? null;
-        if ($forAdmin) {
-            $method['card_cvc'] = $row['card_cvc'] ?? null;
-        }
         $brand = strtoupper((string) ($row['card_brand'] ?? 'card'));
         $method['display_name'] = $row['label'] ?: ($brand . ' Card');
         $method['symbol'] = 'CARD';

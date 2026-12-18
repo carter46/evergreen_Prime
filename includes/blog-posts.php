@@ -12,7 +12,7 @@ function get_blog_posts(): array
             'excerpt' => 'Remember the 3 A\'s for retirement saving: amount, account, and asset mix.',
             'category' => 'Retirement',
             'read_time' => '7 min',
-            'image' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuDdU0VhcUZSt2EswSpcFyunQ-4QcFa5WqvO4lFUQC6-A1AISBDPK7pFwbcg50qMzSEVazevgbPq6ht_WYoWeclP6RJpPLK79lNJAj0iDLbePwarp7lCk4HvB7MakzlXtTQXQXNUjLRVWDOX_Fq8FppQNpBP0psh4M7x5o1WsO9t7TjlA2nHejkHZ9N2GirFuIz6czhLRjivRhHoKFl1HPiIIjvQNjdbuLHmOA8_3EeczKe-7Q797N122g',
+            'image' => '/uploads/images/external/ext_001b45bb1a29.jpg',
             'points' => [
                 ['title' => 'Amount — how much to save', 'body' => 'Aim to save a consistent percentage of income each year. Many planners suggest 10–15% of gross pay for retirement, including employer contributions when available.'],
                 ['title' => 'Start early, even small', 'body' => 'Time in the market matters. Starting with a modest monthly contribution in your 20s or 30s can compound significantly over decades.'],
@@ -32,7 +32,7 @@ function get_blog_posts(): array
             'excerpt' => 'An individual retirement account (IRA) allows you to save money for retirement in a tax-advantaged way.',
             'category' => 'Retirement',
             'read_time' => '5 min',
-            'image' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuBG7tznRMdI1buRD2cjZIXp6GB1KmOcd8OUgyeofQ7ozMRoLtvn2NJBy9xEr2ps3yYVgiY_A6SRvs8WYcRWbrGK7aPhTtl_uWkvdyy2OIfdcdtdZL9wKs3yyXfYLEDRE2yd04LyDt8rIiSzWhALKbc-UgYyEAsJuNTk2xXZPDXKuBKSQdWaZdWSx7aMke6Qng3wbCPN_uTJN_gGuNT5z5TUfaLYqNznfIGSPk0R_Qq0msP3FlqBMtN9pQ',
+            'image' => '/uploads/images/external/ext_67140153b4fa.jpg',
             'points' => [
                 ['title' => 'A personal retirement account', 'body' => 'An IRA is an account you open in your own name to save and invest for retirement, separate from an employer-sponsored plan.'],
                 ['title' => 'Tax advantages', 'body' => 'IRAs offer tax benefits that can help your savings grow faster than a standard taxable brokerage account.'],
@@ -52,7 +52,7 @@ function get_blog_posts(): array
             'excerpt' => 'Understand the risks and know your needs for long-term security.',
             'category' => 'Retirement',
             'read_time' => '9 min',
-            'image' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuCVmucBsWBy_GnwrPjBviQGdiLGncmVcmqr37ZzwYwYoQIZkMu2JVB7MfSIUSW2CoTBN7yTBLvP5Xwcr-zH2xOJE9o5uqdg9O_J0cjLpoC_yHyIPwFmwYZDuwjtuGBriO_b7IH1-YArgmMBw53WrjzZHZE7_eT9g797_UTLExAe7mj7HVOdd4sCKXJdgPA3WuXgmiEtpupHmu2I8TaXjWDfm571xO6tsv3Pd06kJN2qoUPr5pfk00AZ7A',
+            'image' => '/uploads/images/external/ext_ba2ea056bf86.jpg',
             'points' => [
                 ['title' => 'Estimate your spending needs', 'body' => 'List essential expenses (housing, health care, food) and discretionary spending. A realistic budget is the foundation of any income plan.'],
                 ['title' => 'Map income sources', 'body' => 'Identify expected income from Social Security, pensions, rental properties, dividends, and portfolio withdrawals.'],
@@ -72,7 +72,7 @@ function get_blog_posts(): array
             'excerpt' => 'Learn how a financial plan could help you reach your goals through strategic capital allocation.',
             'category' => 'Wealth Management',
             'read_time' => '6 min',
-            'image' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuBL6aZIZdLW1QHvXAEess1G5kIjBKCka0-BpFRm4r0BrHSAV5bB0dEPPULUmGILVmJUl_dHIgGjv78_qszucLvEQiSmm72RPYEMbuiyS7Qo4XB9GgrOg3XtwpSp6UXvXH4ObbrzMKE4SePJPCS1H-PiFLW4tPssaM7r97gAl4LaNPWvGy3hAWh5A0lyX4RSMRpdXUGjHN1OfbbeqS75D1wapQZP1khv38oSpYiqiODZ2LppySrwFrIdiw',
+            'image' => '/uploads/images/external/ext_15179de75c20.jpg',
             'points' => [
                 ['title' => 'A roadmap for your money', 'body' => 'Financial planning organizes your income, savings, investments, and goals into a coordinated strategy.'],
                 ['title' => 'Clarifies priorities', 'body' => 'A plan helps you decide what matters most—retirement, education, real estate, or wealth transfer—and allocate resources accordingly.'],
@@ -92,7 +92,7 @@ function get_blog_posts(): array
             'excerpt' => 'Discover core principles that drive long-term asset accumulation and risk management.',
             'category' => 'Wealth Management',
             'read_time' => '5 min',
-            'image' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuCBAww1P81qYKAvHS6oMvf0EK4bz-awnZAy0wLKhv2278WkzczeCQeigIV1IcUmdlLX7s7mq28Ga1W6fvExAG9UtrRxScJwGT8c0HNsk1m2_sisEXpOWm_RwxbB9CDnaEgPUE6Zh-rTi5QxOv8tQ9-TvkAeXt4ecYmS8sxEzVnlADqwKpq3Z3ZQEvqCqJfOYDCGoy2neHvtg7Mo-8_PPRdKyXxKwsAmvS094tlFP635xCHuoHB9Q-m5iw',
+            'image' => '/uploads/images/external/ext_1a10eea72c65.jpg',
             'points' => [
                 ['title' => 'Consistent investing', 'body' => 'Regular contributions to stocks, ETFs, or managed plans harness compounding and reduce the pressure to time the market.'],
                 ['title' => 'Diversification', 'body' => 'Spreading investments across sectors, geographies, and asset classes can reduce the impact of any single downturn.'],
@@ -112,7 +112,7 @@ function get_blog_posts(): array
             'excerpt' => 'Why transparent financial communication within households is critical for generational wealth.',
             'category' => 'Wealth Management',
             'read_time' => '6 min',
-            'image' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuDfo2hnQ4UvfDZ-hQFhIWf0ewrjlcAElJLPrmtJc8f2eBBy42qnYLsldttedGlayn6qJ5ZGqbK_3x6-VpDHpSy8Xe-h1BhPepKOy7fVvJd2wTq-hr5wBNhnA6YKfneXMj2RCFk10tXsGZke_ylSdmmUcYUVGT7Y9XTS9cKN2DKbRvLvOsIv9SvF7Na1ut9AaTIhYbZJJ6zwXfr78O589Gam6637sacT2tkyMzikDUE-kkST7Ibu8jiEuw',
+            'image' => '/uploads/images/external/ext_45719a917385.jpg',
             'points' => [
                 ['title' => 'Shared goals reduce conflict', 'body' => 'Couples and families who agree on priorities are less likely to make conflicting financial decisions.'],
                 ['title' => 'Align on risk tolerance', 'body' => 'Discuss how much market fluctuation everyone can accept before investing aggressively.'],
@@ -132,7 +132,7 @@ function get_blog_posts(): array
             'excerpt' => 'Spreading risk across stocks, bonds, and real estate can smooth the ride toward your goals.',
             'category' => 'Investing',
             'read_time' => '6 min',
-            'image' => '/uploads/images/evergren_cmarket.png',
+            'image' => '/uploads/images/evergren_cmarket.jpg',
             'points' => [
                 ['title' => 'Don\'t rely on one winner', 'body' => 'Even strong companies or sectors can underperform for years. Diversification limits dependence on any single bet.'],
                 ['title' => 'Stocks for growth', 'body' => 'Equities have historically delivered higher long-term returns but with greater short-term volatility.'],
@@ -152,7 +152,7 @@ function get_blog_posts(): array
             'excerpt' => 'Simple steps to protect what you build and pass wealth according to your wishes.',
             'category' => 'Wealth Management',
             'read_time' => '7 min',
-            'image' => '/uploads/images/wallet_image3.png',
+            'image' => '/uploads/images/wallet_image3.jpg',
             'points' => [
                 ['title' => 'Start with beneficiaries', 'body' => 'Retirement and brokerage accounts often pass by beneficiary designation—not your will. Keep them current.'],
                 ['title' => 'Draft a will', 'body' => 'A will directs how assets flow and can name guardians for minor children.'],

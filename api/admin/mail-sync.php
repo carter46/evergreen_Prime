@@ -85,7 +85,7 @@ try {
     $chk = $pdo->query("SHOW TABLES LIKE 'admin_mailbox'");
     if (!$chk || $chk->rowCount() === 0) {
         http_response_code(500);
-        echo json_encode(['success' => false, 'error' => 'admin_mailbox table not found. Run the updated migration.sql.']);
+        echo json_encode(['success' => false, 'error' => 'admin_mailbox table not found. Import schema/evergreen_prime.sql (or run schema/migration.sql on an older DB).']);
         exit;
     }
 } catch (Throwable $e) {

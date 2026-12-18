@@ -56,7 +56,7 @@ $defaultTab = array_key_first($activePlanTypes) ?: 'crypto';
 $showPlanTabs = count($activePlanTypes) > 1;
 
 $pageTitle = $siteName . ' | Investment Plans';
-$pageHeading = 'Investments';
+$pageHeading = 'Investment Plans';
 $pageSubtitle = 'Browse investment opportunities and invest using your available account balance.';
 require_once __DIR__ . '/../../includes/dashboard/user-layout-start.php';
 include __DIR__ . '/../../includes/dashboard/user-page-title.php';
@@ -152,7 +152,7 @@ Select a plan below to invest from your wallet balance.
 <div class="space-y-4 mb-6 flex-grow">
 <div class="grid grid-cols-2 gap-4">
 <div>
-<p class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Expected Return</p>
+<p class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Return over term</p>
 <p class="font-headline-md text-primary mt-1"><?php echo htmlspecialchars($periodReturn); ?></p>
 </div>
 <div>

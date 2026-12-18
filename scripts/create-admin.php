@@ -1,15 +1,24 @@
 <?php
 /**
- * Bloombit - Create/Update Admin Account (Web)
- * Visit: /scripts/create-admin.php
- * Creates or updates admin@mail.com with the correct password hash so you can log in.
+ * Create/Update Admin Account (Web)
+ * Visit: /scripts/create-admin.php (only when site.debug is true)
+ * Demo: admin@evergreen.local / AdminDemo123!
  */
 
 $root = dirname(__DIR__);
+$configPath = $root . '/config.php';
+$config = is_file($configPath) ? include $configPath : [];
+if (!($config['site']['debug'] ?? false)) {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo 'Forbidden. Enable site.debug in config.php to use this script.';
+    exit;
+}
+
 require_once $root . '/includes/helpers.php';
 $siteName = get_site_name();
-$email = 'admin@mail.com';
-$password = 'Secretpass0721//';
+$email = 'admin@evergreen.local';
+$password = 'AdminDemo123!';
 $name = 'Admin';
 
 header('Content-Type: text/html; charset=utf-8');

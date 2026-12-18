@@ -2,17 +2,42 @@
 require_once __DIR__ . '/includes/helpers.php';
 $siteName = get_site_name();
 $pageTitle = 'About Us | ' . $siteName . ' - Institutional Grade Trading';
-$heroBg = 'https://lh3.googleusercontent.com/aida/AP1WRLuaqlZwMUTllIVowJvsPs71UrRrOaPOvonLjjptWfNtUe89eodKTGsJELawmdRPTKUT3_hJ0tpi3hoatIQo1H8PScnwZigbNa9QZPVYYjwOmPP7WeMcZ8xN3JqNaU3I-RzfDr2CGZvmHaMVaG7Nt0aewolZdG-y4NHFq8Kdfh8HMIQoQbrYrEfYHTTYb1KSyEh_93YaTd4MmpDPGknsEOh3AMslYaIoDyqkomb33wnIg-vcUFgV7FUnJw';
-$infraBg = 'https://lh3.googleusercontent.com/aida/AP1WRLsKriSbY6BJi-Xp2Gkc7D7CVwxW2aLMAeU3vslR5SSitI_47iRoKte8OAQPNNm9SVIVAJP-rxuMAgVJSJdgU79P5g1FgzlR3L1T3iKisxILmQwUVbRBpe9jP9AcBhmn5dOT2lGX6TkC3LxSMhG_7zFbayukNlnb63bYjV8lzW6sJhcDohhWpwHwt7jiN5I_ApLCsQeZ4HaS-BEOnuPIsgpW6dVCbSLy14ewi2QOegd2_aontl0Sqgbjst8';
+$heroBg = '/uploads/images/abou_us.jpg';
+if (get_site_setting('about_header_image_enabled', '0') === '1') {
+    $headerImg = trim((string) (get_site_setting('header_image', '') ?? ''));
+    if ($headerImg !== '') {
+        $heroBg = $headerImg;
+    }
+}
+$infraBg = '/uploads/images/bull_trade.jpg';
+$ctaBg = '/uploads/images/evergren_cmarket.jpg';
+$aboutYoutubeEmbed = null;
+if (get_site_setting('about_youtube_enabled', '0') === '1') {
+    $aboutYoutubeEmbed = get_youtube_embed_url(get_site_setting('about_youtube_url', ''));
+}
+$founderName = trim((string) (get_site_setting('about_founder_name', 'Martin Harris') ?? 'Martin Harris'));
+if ($founderName === '') {
+    $founderName = 'Martin Harris';
+}
+$founderTitle = trim((string) (get_site_setting('about_founder_title', 'Founder & CEO') ?? 'Founder & CEO'));
+if ($founderTitle === '') {
+    $founderTitle = 'Founder & CEO';
+}
+$founderQuoteDefault = 'In a world of noise, we provide the clarity of computation. Our goal is to build a bridge to the future of finance, where every investor has institutional-grade weaponry in their arsenal.';
+$founderQuote = trim((string) (get_site_setting('about_founder_quote', $founderQuoteDefault) ?? $founderQuoteDefault));
+if ($founderQuote === '') {
+    $founderQuote = $founderQuoteDefault;
+}
+$founderImage = trim((string) (get_site_setting('about_founder_image', '') ?? ''));
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html <?php echo brand_html_attrs(''); ?>>
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <?php require_once __DIR__ . '/includes/marketing-head.php'; ?>
 <style>
-.active-dot { box-shadow: 0 0 8px #20B26C; }
+.active-dot { box-shadow: 0 0 8px var(--brand-button); }
 .about-hero-bg {
   background-image: url('<?php echo htmlspecialchars($heroBg); ?>');
   background-size: cover;
@@ -22,16 +47,38 @@ $infraBg = 'https://lh3.googleusercontent.com/aida/AP1WRLsKriSbY6BJi-Xp2Gkc7D7CV
   background-image: url('<?php echo htmlspecialchars($infraBg); ?>');
   background-size: cover;
 }
+.about-cta-bg {
+  background-image: url('<?php echo htmlspecialchars($ctaBg); ?>');
+  background-size: cover;
+  background-position: center;
+}
+.about-trust-bar {
+  background: linear-gradient(135deg, var(--brand-button) 0%, #5A141C 55%, #3A0E14 100%);
+}
+html[data-brand="evergreen"] .about-trust-bar {
+  background: linear-gradient(135deg, var(--brand-button) 0%, #185E08 55%, #0d3a05 100%);
+}
+html[data-brand="mono"] .about-trust-bar {
+  background: linear-gradient(135deg, #404040 0%, #252525 55%, #0F0F0F 100%);
+}
+.about-load-bar {
+  width: 0;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--brand-accent, var(--brand-button)) 0%, var(--brand-button) 55%, var(--brand-button-hover) 100%);
+  transition: width 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.about-load-bar.is-loaded { width: 85%; }
 </style>
 </head>
-<body class="marketing-page font-body-md bg-background text-on-surface selection:bg-primary-container selection:text-on-primary-container overflow-x-hidden">
+<body class="marketing-page font-body-md bg-background text-on-surface selection:bg-primary-container selection:text-on-primary overflow-x-hidden">
 <?php $currentPage = 'about_us'; require_once __DIR__ . '/includes/marketing-header.php'; ?>
 
 <main>
 <!-- Hero -->
-<section class="relative min-h-[85vh] flex items-center justify-center overflow-hidden">
-<div class="absolute inset-0 z-0 about-hero-bg opacity-40"></div>
-<div class="absolute inset-0 bg-gradient-to-b from-background/20 via-transparent to-background z-10"></div>
+<section class="about-hero-contrast relative min-h-[85vh] flex items-center justify-center overflow-hidden brand-dark">
+<div class="absolute inset-0 z-0 about-hero-bg opacity-50"></div>
+<div class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-background z-10"></div>
 <div class="relative z-20 max-w-container-max mx-auto px-4 md:px-margin-desktop text-center py-16">
 <span class="inline-block font-label-xs text-label-xs text-surface-tint tracking-[0.2em] mb-4 border border-surface-tint/30 px-4 py-1 rounded-full bg-surface-tint/5">ESTABLISHED 2021</span>
 <h1 class="font-display text-4xl sm:text-5xl lg:text-display text-text-primary mb-6 max-w-4xl mx-auto text-glow">
@@ -52,28 +99,28 @@ OUR WHITE PAPER
 </section>
 
 <!-- Social Proof Stats Bar -->
-<section class="bg-bg-subtle py-12 border-y border-low">
+<section class="about-trust-bar py-12 border-y border-white/10">
 <div class="max-w-container-max mx-auto px-4 md:px-margin-desktop">
 <div class="flex flex-col md:flex-row items-center justify-between gap-8">
 <div class="flex items-center gap-4">
 <div class="flex -space-x-3">
-<div class="w-10 h-10 rounded-full border-2 border-bg-subtle bg-surface-container-high flex items-center justify-center"><span class="material-symbols-outlined text-primary-container text-[16px]">person</span></div>
-<div class="w-10 h-10 rounded-full border-2 border-bg-subtle bg-surface-container-high flex items-center justify-center"><span class="material-symbols-outlined text-primary-container text-[16px]">person</span></div>
-<div class="w-10 h-10 rounded-full border-2 border-bg-subtle bg-surface-container-high flex items-center justify-center"><span class="material-symbols-outlined text-primary-container text-[16px]">person</span></div>
+<div class="w-10 h-10 rounded-full border-2 border-white/30 bg-white/15 flex items-center justify-center"><span class="material-symbols-outlined text-white text-[16px]">person</span></div>
+<div class="w-10 h-10 rounded-full border-2 border-white/30 bg-white/15 flex items-center justify-center"><span class="material-symbols-outlined text-white text-[16px]">person</span></div>
+<div class="w-10 h-10 rounded-full border-2 border-white/30 bg-white/15 flex items-center justify-center"><span class="material-symbols-outlined text-white text-[16px]">person</span></div>
 </div>
 <div>
-<p class="font-headline-md text-headline-md text-text-primary leading-none">Trusted by 250k+</p>
-<p class="font-label-xs text-label-xs text-text-secondary mt-1 uppercase">Active Institutional &amp; Retail Traders</p>
+<p class="font-headline-md text-headline-md text-white leading-none">Trusted by 250k+</p>
+<p class="font-label-xs text-label-xs text-white/80 mt-1 uppercase">Active Institutional &amp; Retail Traders</p>
 </div>
 </div>
-<div class="flex flex-wrap justify-center gap-6 opacity-60 grayscale hover:grayscale-0 transition-all">
-<span class="font-label-sm text-label-sm text-text-secondary">OPERATING IN 45+ COUNTRIES</span>
+<div class="flex flex-wrap justify-center gap-6">
+<span class="font-label-sm text-label-sm text-white/85">OPERATING IN 45+ COUNTRIES</span>
 <div class="flex gap-3 items-center">
-<div class="w-6 h-4 bg-surface-container-highest rounded-sm"></div>
-<div class="w-6 h-4 bg-surface-container-highest rounded-sm"></div>
-<div class="w-6 h-4 bg-surface-container-highest rounded-sm"></div>
-<div class="w-6 h-4 bg-surface-container-highest rounded-sm"></div>
-<div class="w-6 h-4 bg-surface-container-highest rounded-sm"></div>
+<div class="w-6 h-4 bg-white/25 rounded-sm"></div>
+<div class="w-6 h-4 bg-white/25 rounded-sm"></div>
+<div class="w-6 h-4 bg-white/25 rounded-sm"></div>
+<div class="w-6 h-4 bg-white/25 rounded-sm"></div>
+<div class="w-6 h-4 bg-white/25 rounded-sm"></div>
 </div>
 </div>
 </div>
@@ -108,6 +155,20 @@ By integrating deep learning with high-frequency execution, we eliminate the emo
 </div>
 </div>
 </section>
+
+<?php if ($aboutYoutubeEmbed): ?>
+<section class="py-section-padding bg-surface-container-low">
+<div class="max-w-container-max mx-auto px-4 md:px-margin-desktop">
+<div class="text-center mb-8">
+<h2 class="font-headline-lg text-headline-lg text-text-primary mb-2">Watch our story</h2>
+<p class="text-text-secondary font-body-md">Learn more about <?php echo htmlspecialchars($siteName); ?>.</p>
+</div>
+<div class="relative w-full max-w-4xl mx-auto aspect-video rounded-xl overflow-hidden border border-low shadow-lg">
+<iframe class="absolute inset-0 w-full h-full" src="<?php echo htmlspecialchars($aboutYoutubeEmbed); ?>" title="About video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+</div>
+</div>
+</section>
+<?php endif; ?>
 
 <!-- The Standard -->
 <section class="py-section-padding bg-surface-container-lowest">
@@ -205,10 +266,10 @@ By integrating deep learning with high-frequency execution, we eliminate the emo
 <div class="pt-4">
 <div class="flex justify-between mb-2">
 <span class="text-text-secondary text-label-xs">NETWORK LOAD CAPACITY</span>
-<span class="text-text-primary text-label-xs">85%</span>
+<span class="text-text-primary text-label-xs" id="about-load-pct">0%</span>
 </div>
 <div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden">
-<div class="bg-primary-container h-full w-[85%]"></div>
+<div class="about-load-bar" id="about-load-bar" data-target="85" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" role="progressbar"></div>
 </div>
 </div>
 <div class="mt-8 p-4 bg-background/50 rounded border border-low">
@@ -228,14 +289,18 @@ By integrating deep learning with high-frequency execution, we eliminate the emo
 <div class="mb-12 inline-block">
 <div class="w-24 h-24 rounded-full border-2 border-primary-container p-1 mx-auto mb-6">
 <div class="w-full h-full rounded-full bg-surface-container-highest flex items-center justify-center overflow-hidden">
+<?php if ($founderImage !== ''): ?>
+<img src="<?php echo htmlspecialchars($founderImage); ?>" alt="<?php echo htmlspecialchars($founderName); ?>" class="w-full h-full object-cover"/>
+<?php else: ?>
 <span class="material-symbols-outlined text-primary-container text-[48px]">person</span>
+<?php endif; ?>
 </div>
 </div>
-<p class="font-headline-md text-headline-md text-text-primary">Martin Harris</p>
-<p class="font-label-xs text-label-xs text-primary-container tracking-widest uppercase">Founder &amp; CEO</p>
+<p class="font-headline-md text-headline-md text-text-primary"><?php echo htmlspecialchars($founderName); ?></p>
+<p class="font-label-xs text-label-xs text-primary-container tracking-widest uppercase"><?php echo htmlspecialchars($founderTitle); ?></p>
 </div>
 <blockquote class="font-display text-headline-lg text-text-primary italic leading-tight mb-12">
-"In a world of noise, we provide the clarity of computation. Our goal is to build a bridge to the future of finance, where every investor has institutional-grade weaponry in their arsenal."
+"<?php echo htmlspecialchars($founderQuote); ?>"
 </blockquote>
 <div class="flex justify-center">
 <div class="w-12 h-1 bg-primary-container/30"></div>
@@ -272,7 +337,9 @@ By integrating deep learning with high-frequency execution, we eliminate the emo
 <!-- CTA -->
 <section class="py-section-padding px-4 md:px-margin-desktop">
 <div class="max-w-container-max mx-auto glass-panel rounded-2xl p-12 md:p-20 text-center relative overflow-hidden group">
-<div class="absolute inset-0 bg-primary-container/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+<div class="absolute inset-0 about-cta-bg opacity-25 group-hover:opacity-45 transition-opacity duration-700"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-background/85 to-background/55"></div>
+<div class="absolute inset-0 bg-primary-container/10 opacity-40 group-hover:opacity-70 transition-opacity duration-700"></div>
 <h2 class="font-display text-headline-lg text-text-primary mb-6 relative z-10">Ready to trade at the speed of light?</h2>
 <p class="font-body-lg text-body-lg text-text-secondary mb-10 max-w-xl mx-auto relative z-10">Join <?php echo htmlspecialchars($siteName); ?> and experience the precision of institutional-grade AI trading signals.</p>
 <div class="flex flex-col sm:flex-row gap-4 justify-center relative z-10">
@@ -284,5 +351,43 @@ By integrating deep learning with high-frequency execution, we eliminate the emo
 </main>
 
 <?php require_once __DIR__ . '/includes/marketing-footer.php'; ?>
+<script>
+(function () {
+  var bar = document.getElementById('about-load-bar');
+  var pct = document.getElementById('about-load-pct');
+  if (!bar) return;
+  var target = parseInt(bar.getAttribute('data-target') || '85', 10);
+  if (isNaN(target)) target = 85;
+  var started = false;
+  function run() {
+    if (started) return;
+    started = true;
+    requestAnimationFrame(function () {
+      bar.classList.add('is-loaded');
+      bar.setAttribute('aria-valuenow', String(target));
+    });
+    var n = 0;
+    var step = Math.max(1, Math.round(target / 28));
+    var timer = setInterval(function () {
+      n = Math.min(target, n + step);
+      if (pct) pct.textContent = n + '%';
+      if (n >= target) clearInterval(timer);
+    }, 40);
+  }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          run();
+          io.disconnect();
+        }
+      });
+    }, { threshold: 0.35 });
+    io.observe(bar);
+  } else {
+    run();
+  }
+})();
+</script>
 </body>
 </html>

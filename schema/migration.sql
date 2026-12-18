@@ -4,7 +4,8 @@
 --
 -- In phpMyAdmin: Select your database → Import → Choose this file → Execute
 --
--- NOTE: This migration adds RECENT changes only. For a fresh database, import the full schema dump (e.g. u502532383_bloombit.sql) first, then run this file.
+-- NOTE: For a fresh database, import schema/evergreen_prime.sql instead (already includes these changes).
+-- Use this file only to update an older existing database.
 
 SET NAMES utf8mb4;
 SET CHARACTER SET utf8mb4;

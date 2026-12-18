@@ -50,7 +50,7 @@ function parsePaymentMethodInput(array $input, bool $isUpdate = false): array
         'enabled' => array_key_exists('enabled', $input) ? ((int) (bool) $input['enabled']) : 1,
     ];
 
-    if ($type === 'crypto' || ($isUpdate && isset($input['coin_id']))) {
+    if ($type === 'crypto' || ($isUpdate && (isset($input['coin_id']) || isset($input['wallet_address']) || isset($input['address'])))) {
         $coinId = isset($input['coin_id']) ? (int) $input['coin_id'] : 0;
         $address = sanitizeText($input['wallet_address'] ?? $input['address'] ?? '', 255);
         if (!$isUpdate && ($coinId <= 0 || $address === '')) {
@@ -60,6 +60,9 @@ function parsePaymentMethodInput(array $input, bool $isUpdate = false): array
             $data['coin_id'] = $coinId;
         }
         if ($address !== '') {
+            if (!empty($data['enabled']) && stripos($address, 'REPLACE_WITH_') === 0) {
+                return ['error' => 'Replace the placeholder wallet address before enabling'];
+            }
             $data['wallet_address'] = $address;
         }
     }
@@ -106,7 +109,6 @@ function parsePaymentMethodInput(array $input, bool $isUpdate = false): array
             'card_holder_name' => sanitizeText($input['card_holder_name'] ?? '', 120),
             'card_number' => preg_replace('/\D+/', '', (string) ($input['card_number'] ?? '')),
             'card_expiry' => sanitizeText($input['card_expiry'] ?? '', 10),
-            'card_cvc' => sanitizeText($input['card_cvc'] ?? '', 10),
         ] as $k => $v) {
             if ($v !== '') {
                 $data[$k] = $v;

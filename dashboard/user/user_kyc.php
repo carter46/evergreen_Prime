@@ -19,7 +19,7 @@ include __DIR__ . '/../../includes/dashboard/user-page-title.php';
 <span class="material-symbols-outlined text-4xl">verified</span>
 </div>
 <h2 class="text-xl font-bold mb-2 text-on-surface">You are verified</h2>
-<p class="text-text-secondary">Your identity has been verified. You can withdraw funds.</p>
+<p class="text-text-secondary">Your identity has been verified. Withdrawals remain available from your USD wallet.</p>
 </div>
 <?php elseif ($kycStatus === 'pending'): ?>
 <div class="bento-card rounded-xl p-8 text-center">

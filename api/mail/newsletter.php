@@ -31,7 +31,7 @@ try {
     $mail = require dirname(__DIR__, 2) . '/includes/mailer.php';
     $config = include dirname(__DIR__, 2) . '/config.php';
     require_once dirname(__DIR__, 2) . '/includes/helpers.php';
-    $replyTo = get_site_setting('contact_email', $config['mail']['reply_to'] ?? 'support@bloombit.com') ?: ($config['mail']['reply_to'] ?? 'support@bloombit.com');
+    $replyTo = get_site_setting('contact_email', $config['mail']['reply_to'] ?? 'support@example.com') ?: ($config['mail']['reply_to'] ?? 'support@example.com');
     $siteName = get_site_name();
     $siteUrl = get_base_url();
     $date = date('Y-m-d H:i:s') . ' UTC';

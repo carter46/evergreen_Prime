@@ -13,8 +13,18 @@ $rejectedWithdrawals = [];
 $failedDeposits = [];
 $failedWithdrawals = [];
 
-$filter = $_GET['filter'] ?? 'pending';
+$filter = $_GET['filter'] ?? ($_GET['status'] ?? 'pending');
 $type = $_GET['type'] ?? 'deposit';
+$search = trim((string) ($_GET['search'] ?? ''));
+if (!in_array($filter, ['pending', 'completed', 'rejected', 'failed'], true)) {
+    $filter = 'pending';
+}
+if (!in_array($type, ['deposit', 'withdrawal'], true)) {
+    $type = 'deposit';
+}
+$pendingDepCount = 0;
+$pendingWithCount = 0;
+$searchResults = [];
 
 try {
     $pdo = require __DIR__ . '/../../includes/db.php';
@@ -49,14 +59,22 @@ try {
     // Get counts for tabs
     $pendingDepCount = count($pendingDeposits);
     $pendingWithCount = count($pendingWithdrawals);
+
+    if ($search !== '') {
+        $like = '%' . $search . '%';
+        $searchSql = "SELECT $cols FROM transactions t JOIN users u ON u.id = t.user_id WHERE t.type IN ('deposit','withdrawal') AND (CAST(t.id AS CHAR) = ? OR t.reference LIKE ? OR u.name LIKE ? OR u.email LIKE ?) ORDER BY t.created_at DESC LIMIT 200";
+        $searchStmt = $pdo->prepare($searchSql);
+        $searchStmt->execute([$search, $like, $like, $like]);
+        $searchResults = $searchStmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 } catch (Throwable $e) {
     // DB unavailable
 }
 
 $coinLogos = [
-    'BTC' => 'https://assets.coingecko.com/coins/images/1/large/bitcoin.png',
-    'ETH' => 'https://assets.coingecko.com/coins/images/279/large/ethereum.png',
-    'USDT' => 'https://assets.coingecko.com/coins/images/325/large/Tether.png',
+    'BTC' => '/uploads/images/coins/bitcoin.png',
+    'ETH' => '/uploads/images/coins/ethereum.png',
+    'USDT' => '/uploads/images/coins/Tether.png',
 ];
 
 function getTransactionsForFilter($filter, $type, $pendingDeposits, $pendingWithdrawals, $completedDeposits, $completedWithdrawals, $rejectedDeposits, $rejectedWithdrawals, $failedDeposits, $failedWithdrawals) {
@@ -74,7 +92,9 @@ function getTransactionsForFilter($filter, $type, $pendingDeposits, $pendingWith
     return [];
 }
 
-$currentTransactions = getTransactionsForFilter($filter, $type, $pendingDeposits, $pendingWithdrawals, $completedDeposits, $completedWithdrawals, $rejectedDeposits, $rejectedWithdrawals, $failedDeposits, $failedWithdrawals);
+$currentTransactions = $search !== ''
+    ? $searchResults
+    : getTransactionsForFilter($filter, $type, $pendingDeposits, $pendingWithdrawals, $completedDeposits, $completedWithdrawals, $rejectedDeposits, $rejectedWithdrawals, $failedDeposits, $failedWithdrawals);
 
 $pageTitle = $siteName . ' Admin | Transactions';
 require_once __DIR__ . '/../../includes/dashboard/admin-layout-start.php';
@@ -82,7 +102,15 @@ $pageHeading = 'Transaction Management';
 $pageSubtitle = 'Approve or reject user deposits and withdrawal requests';
 include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
 ?>
+<?php if ($search !== ''): ?>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+<p class="text-sm text-slate-600">Search results for <span class="font-bold"><?php echo htmlspecialchars($search); ?></span></p>
+<a href="/dashboard/admin/transactions" class="text-sm font-bold text-primary hover:underline">Clear search</a>
+</div>
+<?php endif; ?>
 
+
+<?php if ($search === ''): ?>
 <!-- Type Tabs -->
 <div class="flex gap-2 mb-6 border-b border-slate-200 dark:border-slate-800">
 <a href="?type=deposit&filter=<?php echo htmlspecialchars($filter); ?>" class="px-4 py-2 text-sm font-bold <?php echo $type === 'deposit' ? 'text-primary border-b-2 border-primary' : 'text-slate-500 hover:text-primary'; ?>">
@@ -108,6 +136,7 @@ include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
     Failed
 </a>
 </div>
+<?php endif; ?>
 
 <!-- Transactions Table -->
 <div class="bg-white dark:bg-white/5 rounded-xl border border-primary/10 shadow-sm overflow-hidden">
@@ -119,7 +148,8 @@ include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
 <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Amount</th>
 <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Currency</th>
 <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Date</th>
-<?php if ($type !== 'withdrawal'): ?><th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Reference</th><th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Proof</th><?php endif; ?>
+<?php if ($search !== ''): ?><th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Type</th><?php endif; ?>
+<?php if ($search !== '' || $type !== 'withdrawal'): ?><th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Reference</th><th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Proof</th><?php endif; ?>
 <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase text-right">Actions</th>
 </tr>
 </thead>
@@ -139,7 +169,8 @@ include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
 $usdAmt = isset($tx['amount_usd']) && $tx['amount_usd'] !== null ? (float)$tx['amount_usd'] : null;
 $coinAmt = (float)$tx['amount'];
 ?>
-<div class="font-bold"><?php echo $usdAmt !== null ? '$' . format_usd_amount($usdAmt) . ' USD' : '$' . format_usd_amount($coinAmt); ?></div>
+<div class="font-bold"><?php echo $usdAmt !== null ? '$' . format_usd_amount($usdAmt) : '$' . format_usd_amount($coinAmt); ?></div>
+<?php if (strtoupper((string) $tx['currency']) !== 'USD'): ?>
 <div class="text-xs text-slate-500">
 <?php if ($logo): ?><img alt="<?php echo htmlspecialchars($tx['currency']); ?>" class="inline w-4 h-4 align-middle mr-0.5" src="<?php echo htmlspecialchars($logo); ?>"/><?php endif; ?>
 <?php 
@@ -147,6 +178,7 @@ $fmt = $coinAmt >= 1 ? number_format($coinAmt, 4) : ($coinAmt >= 0.01 ? number_f
 echo $fmt . ' ' . htmlspecialchars($tx['currency']); 
 ?>
 </div>
+<?php endif; ?>
 </td>
 <td class="px-6 py-4">
 <div class="flex items-center gap-1.5">
@@ -155,13 +187,14 @@ echo $fmt . ' ' . htmlspecialchars($tx['currency']);
 </div>
 </td>
 <td class="px-6 py-4 text-xs text-slate-500"><?php echo date('M j, Y H:i', strtotime($tx['created_at'])); ?></td>
-<?php if ($type !== 'withdrawal'): ?><td class="px-6 py-4 font-mono text-[10px] text-slate-400 max-w-[120px]" title="<?php echo $tx['reference'] ? htmlspecialchars($tx['reference']) : ''; ?>"><?php echo $tx['reference'] ? (strlen($tx['reference']) > 16 ? substr($tx['reference'], 0, 16) . '…' : $tx['reference']) : '—'; ?></td><td class="px-6 py-4"><?php if (!empty($tx['proof_url'])): ?><a href="<?php echo htmlspecialchars($tx['proof_url']); ?>" target="_blank" rel="noopener" class="text-primary font-medium text-xs hover:underline">View proof</a><?php else: ?>—<?php endif; ?></td><?php endif; ?>
+<?php if ($search !== ''): ?><td class="px-6 py-4 text-xs font-bold uppercase"><?php echo htmlspecialchars($tx['type']); ?></td><?php endif; ?>
+<?php if ($search !== '' || $type !== 'withdrawal'): ?><td class="px-6 py-4 font-mono text-[10px] text-slate-400 max-w-[120px]" title="<?php echo $tx['reference'] ? htmlspecialchars($tx['reference']) : ''; ?>"><?php echo $tx['reference'] ? (strlen($tx['reference']) > 16 ? substr($tx['reference'], 0, 16) . '…' : $tx['reference']) : '—'; ?></td><td class="px-6 py-4"><?php if (!empty($tx['proof_url'])): ?><a href="<?php echo htmlspecialchars($tx['proof_url']); ?>" target="_blank" rel="noopener" class="text-primary font-medium text-xs hover:underline">View proof</a><?php else: ?>—<?php endif; ?></td><?php endif; ?>
 <td class="px-6 py-4 text-right">
 <?php if ($tx['status'] === 'pending'): ?>
 <div class="relative inline-block">
 <button type="button" class="tx-actions-btn p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-700 text-slate-500" data-tx-id="<?php echo (int)$tx['id']; ?>" aria-label="Actions"><span class="material-symbols-outlined text-lg">more_vert</span></button>
 <div class="tx-actions-dropdown hidden absolute right-0 top-full mt-1 py-1 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg shadow-lg z-10 min-w-[160px]">
-<?php if ($type === 'withdrawal'): ?>
+<?php if (($tx['type'] ?? $type) === 'withdrawal'): ?>
 <button type="button" class="tx-action-view-address block w-full text-left px-3 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-zinc-700"
   data-tx-id="<?php echo (int)$tx['id']; ?>"
   data-user-name="<?php echo htmlspecialchars($tx['name'] ?: 'User', ENT_QUOTES); ?>"
@@ -176,7 +209,7 @@ echo $fmt . ' ' . htmlspecialchars($tx['currency']);
 <button type="button" class="tx-action-reject block w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-slate-50 dark:hover:bg-zinc-700" data-tx-id="<?php echo (int)$tx['id']; ?>">Reject</button>
 </div>
 </div>
-<?php elseif ($type === 'withdrawal' && !empty($tx['reference'])): ?>
+<?php elseif (($tx['type'] ?? $type) === 'withdrawal' && !empty($tx['reference'])): ?>
 <button type="button" class="tx-action-view-address text-xs font-medium text-primary hover:underline"
   data-tx-id="<?php echo (int)$tx['id']; ?>"
   data-user-name="<?php echo htmlspecialchars($tx['name'] ?: 'User', ENT_QUOTES); ?>"
@@ -194,7 +227,7 @@ echo $fmt . ' ' . htmlspecialchars($tx['currency']);
 </tr>
 <?php endforeach; ?>
 <?php if (empty($currentTransactions)): ?>
-<tr><td class="px-6 py-8 text-center text-slate-500" colspan="<?php echo $type === 'withdrawal' ? 5 : 7; ?>">No <?php echo htmlspecialchars($filter); ?> <?php echo htmlspecialchars($type); ?>s found.</td></tr>
+<tr><td class="px-6 py-8 text-center text-slate-500" colspan="<?php echo $search !== '' ? 9 : ($type === 'withdrawal' ? 5 : 7); ?>"><?php echo $search !== '' ? 'No matching deposits or withdrawals found.' : ('No ' . htmlspecialchars($filter) . ' ' . htmlspecialchars($type) . 's found.'); ?></td></tr>
 <?php endif; ?>
 </tbody>
 </table>

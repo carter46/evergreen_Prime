@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $profile = [
         'name' => $row['name'] ?? '',
         'email' => $row['email'],
-        'user_id' => 'BB-' . $row['id'],
+        'user_id' => 'EP-' . $row['id'],
         'verified' => (bool) $row['email_verified'],
         'avatar' => $row['avatar_url'] ?? null,
         'phone_number' => $row['phone_number'] ?? null,
@@ -155,7 +155,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
     $profile = [
         'name' => $row['name'] ?? '',
         'email' => $row['email'],
-        'user_id' => 'BB-' . $row['id'],
+        'user_id' => 'EP-' . $row['id'],
         'verified' => (bool) $row['email_verified'],
         'avatar' => $row['avatar_url'] ?? null,
         'phone_number' => $row['phone_number'] ?? null,

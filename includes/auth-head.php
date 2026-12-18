@@ -8,47 +8,49 @@ $pageTitle = $pageTitle ?? get_site_name();
 <title><?php echo htmlspecialchars($pageTitle); ?></title>
 <?php output_favicon_tags(); ?>
 <?php output_site_brand_meta_tags(); ?>
+<?php if (function_exists('output_brand_theme_css')) { output_brand_theme_css(); } ?>
 <?php require_once __DIR__ . '/pwa-head.php'; ?>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<?php require_once __DIR__ . '/icons-assets.php'; ?>
 <script id="tailwind-config">
 tailwind.config = {
   darkMode: "class",
   theme: {
     extend: {
       colors: {
-        "primary": "#ffe6c3",
+        "primary": "rgb(var(--brand-primary-rgb) / <alpha-value>)",
         "surface-container-low": "#191c1f",
-        "inverse-primary": "#7e5700",
+        "inverse-primary": "var(--brand-inverse-primary)",
         "surface-dim": "#111417",
         "surface-container-lowest": "#0b0e11",
         "on-secondary-container": "#b1b5bd",
         "surface-bright": "#37393d",
         "surface-container-high": "#272a2e",
         "on-tertiary": "#003544",
-        "outline": "#9c8f7d",
+        "outline": "var(--brand-outline)",
         "surface-variant": "#323538",
         "on-background": "#e1e2e7",
         "on-surface": "#e1e2e7",
-        "primary-container": "#ffc35c",
+        "primary-container": "rgb(var(--brand-button-rgb) / <alpha-value>)",
         "text-secondary": "#A0A7B4",
-        "on-primary": "#432c00",
+        "on-primary": "var(--brand-on-primary)",
         "border-low": "rgba(255, 255, 255, 0.08)",
         "background": "#111417",
-        "on-primary-fixed": "#281900",
-        "primary-fixed-dim": "#f8bc56",
+        "on-primary-fixed": "var(--brand-on-primary-fixed)",
+        "primary-fixed-dim": "var(--brand-primary-fixed-dim)",
         "on-surface-variant": "#d4c4b0",
         "on-secondary-fixed-variant": "#42474e",
         "bg-subtle": "#161B22",
-        "success": "#20B26C",
-        "outline-variant": "#504536",
+        "success": "rgb(var(--brand-success-rgb) / <alpha-value>)",
+        "outline-variant": "var(--brand-outline-variant)",
         "text-primary": "#FFFFFF",
         "surface": "#111417",
-        "on-primary-container": "#755000",
+        "on-primary-container": "var(--brand-on-primary-container)",
         "surface-container": "#1d2023",
         "tertiary-container": "#75dafe",
-        "critical": "#EF454A"
+        "critical": "#EF454A",
+        "fidelity-green": "rgb(var(--brand-button-rgb) / <alpha-value>)"
       },
       borderRadius: {
         "DEFAULT": "0.125rem",
@@ -143,8 +145,8 @@ body.auth-fit-screen .auth-main {
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .auth-field:focus-within {
-  border-color: #ffc35c;
-  box-shadow: 0 0 0 2px rgba(255, 195, 92, 0.25);
+  border-color: var(--brand-button);
+  box-shadow: 0 0 0 2px rgb(var(--brand-button-rgb) / 0.25);
 }
 .auth-field-icon {
   flex-shrink: 0;
@@ -177,10 +179,7 @@ body.auth-fit-screen .auth-main {
   margin-left: 0.25rem;
 }
 .auth-field [data-password-toggle]:hover {
-  color: #ffc35c;
-}
-.material-symbols-outlined {
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  color: var(--brand-button);
 }
 @keyframes auth-glow {
   0%, 100% { opacity: 0.5; }

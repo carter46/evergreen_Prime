@@ -1,7 +1,8 @@
 <?php
 /**
- * Bloombit - Configuration Template
- * Use as reference. Configure config.php directly or set environment variables.
+ * Evergreen Prime - Configuration Template
+ * Copy to config.php on the server (config.php is gitignored).
+ * Optionally override DB_* via environment variables.
  */
 return [
     'mail' => [
@@ -10,9 +11,9 @@ return [
         'smtp_username' => 'your-smtp-username',
         'smtp_password' => 'your-smtp-password',
         'smtp_encryption' => 'tls',
-        'from_email' => 'noreply@bloombit.com',
-        'from_name' => 'Site',
-        'reply_to' => 'support@bloombit.com',
+        'from_email' => 'noreply@example.com',
+        'from_name' => 'Evergreen Prime',
+        'reply_to' => 'support@example.com',
     ],
     'email_verification' => [
         'expiry_hours' => 24,
@@ -20,13 +21,14 @@ return [
         'password_reset_expiry_minutes' => 60,
     ],
     'site' => [
-        'name' => 'Site',
+        'name' => 'Evergreen Prime',
         'debug' => false,
         'timezone' => 'UTC',
     ],
     'db' => [
         'host' => 'localhost',
-        'name' => 'bloombit',
+        'port' => 3306,
+        'name' => 'evergreen_prime',
         'user' => 'db_username',
         'pass' => 'db_password',
     ],

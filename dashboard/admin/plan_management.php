@@ -50,13 +50,13 @@ require_once __DIR__ . '/../../includes/dashboard/admin-layout-start.php';
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #cbd5e1; }
         .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; }
         .dark .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #64748b; }
-        .material-symbols-outlined { overflow: hidden; display: inline-flex; align-items: center; justify-content: center; }
+        .icon { overflow: hidden; display: inline-flex; align-items: center; justify-content: center; }
         .plan-card-icon { width: 48px; height: 48px; min-width: 48px; flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
         .plan-drawer-icon-btn { width: 40px; height: 40px; min-width: 40px; flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 </style>
 <?php
 $pageHeading = 'Investment Plan Management';
-$pageSubtitle = "Manage and configure {$siteName}'s crypto investment offerings.";
+$pageSubtitle = "Manage and configure {$siteName} investment plans.";
 include __DIR__ . '/../../includes/dashboard/admin-page-title.php';
 ?>
 <div class="flex justify-end mb-8">
@@ -134,6 +134,10 @@ foreach ($adminPlans as $idx => $p):
 <div class="flex justify-between text-sm">
 <span class="text-slate-500">Daily ROI</span>
 <span class="font-semibold text-green-600"><?php echo number_format($avgYield, 1); ?>%</span>
+</div>
+<div class="flex justify-between text-sm">
+<span class="text-slate-500">Duration</span>
+<span class="font-semibold"><?php echo (int) plan_duration_days($p); ?> days</span>
 </div>
 </div>
 <div class="flex items-center justify-between gap-3 pt-6 border-t border-slate-100 dark:border-zinc-800">
@@ -430,7 +434,7 @@ if (drawer) {
       var id = btn.getAttribute('data-plan-id');
       var name = btn.getAttribute('data-plan-name') || 'this plan';
       if (!id) return;
-      if (!confirm('Delete ' + name + '?\\n\\nThis can only delete plans with NO investment history. Otherwise, disable the plan instead.')) return;
+      if (!confirm('Delete ' + name + '?\n\nThis can only delete plans with NO investment history. Otherwise, disable the plan instead.')) return;
       fetch('/api/admin/plans.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
