@@ -51,6 +51,16 @@ if (!move_uploaded_file($file['tmp_name'], $baseDir . '/' . $filename)) {
 
 $url = '/uploads/site/' . $filename;
 
+try {
+    require_once dirname(__DIR__, 2) . '/includes/site-media.php';
+    store_site_media_file($filename, $mime, $baseDir . '/' . $filename);
+} catch (Throwable $e) {
+    @unlink($baseDir . '/' . $filename);
+    http_response_code(500);
+    echo json_encode(['success' => false, 'error' => 'Failed to store uploaded file']);
+    exit;
+}
+
 // Hero slides are persisted by the settings page after success so a late upload
 // cannot overwrite a Clear that already ran. Timeline and investing images are
 // written here immediately, then confirmed again by the settings page.

@@ -35,7 +35,9 @@ mysql -u USER -p evergreen_prime < schema/evergreen_prime.sql
 2. Create the database in hPanel; import `schema/evergreen_prime.sql`.
 3. Upload `config.php` on the server with production DB credentials (never commit it).
 4. Redeploy from GitHub; Composer install should succeed.
-5. Log in as demo admin (or run create-admin), then configure branding and SMTP in Settings.
+5. On an existing database, run `schema/migration.sql` so `site_media` exists. Admin uploads are stored there and restored if a deploy removes files from `uploads/site`.
+6. Log in as demo admin (or run create-admin), then configure branding and SMTP in Settings.
+7. Do not re-import `schema/evergreen_prime.sql` on a live database. That install file overwrites saved settings.
 
 ## Local preview (this machine)
 

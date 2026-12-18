@@ -3,3 +3,16 @@ composer.lock
 .DS_Store
 data/
 config.php
+
+# Runtime uploads created on the server. Default pictures in uploads/images stay tracked.
+/uploads/site/*
+!/uploads/site/.gitkeep
+!/uploads/site/.htaccess
+/uploads/avatars/*
+!/uploads/avatars/.gitkeep
+/uploads/proofs/*
+!/uploads/proofs/.gitkeep
+/uploads/plans/*
+!/uploads/plans/.gitkeep
+/uploads/kyc/*
+!/uploads/kyc/.htaccess

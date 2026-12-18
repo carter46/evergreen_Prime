@@ -6,6 +6,7 @@
 require_once __DIR__ . '/session-bootstrap.php';
 require_once __DIR__ . '/icons.php';
 require_once __DIR__ . '/brand-themes.php';
+require_once __DIR__ . '/site-media.php';
 
 // Convert Material Icon font spans to inline SVGs in final HTML (no Google font dependency).
 if (PHP_SAPI !== 'cli' && !defined('EVERGREEN_ICON_OB')) {
@@ -31,6 +32,7 @@ function get_site_setting(string $key, ?string $default = null): ?string {
             while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                 $cache[$row['key']] = $row['value'];
             }
+            ensure_site_media_files($cache);
         } catch (Throwable $e) {
             // DB not ready
         }
