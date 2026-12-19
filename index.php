@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/includes/helpers.php';
+require_once __DIR__ . '/includes/marketing-plan-preview.php';
 $siteName = get_site_name();
+$homePlans = public_plan_preview(load_enabled_investment_plans(), 3);
 $pageTitle = $siteName . ' - Retirement Plans, Investing, Brokerage';
 
 $homeImage = static function (string $filename, ?string $fallback = null): string {
@@ -148,7 +150,7 @@ $whyChooseImage = $homeImage('abou_us.jpg');
 <p class="text-gray-600 mb-8">We can help you get started.</p>
 <div class="flex flex-row gap-4">
 <a class="bg-fidelityGreen text-white px-8 py-3 rounded-full font-bold text-center hover:bg-fidelityGreenHover transition-colors" href="/register">Open an account</a>
-<a class="border-2 border-fidelityDark text-fidelityDark px-8 py-3 rounded-full font-bold text-center hover:bg-gray-100 transition-colors" href="/planning">I need guidance</a>
+<a class="border-2 border-fidelityDark text-fidelityDark px-8 py-3 rounded-full font-bold text-center hover:bg-gray-100 transition-colors" href="/investing">View plans</a>
 </div>
 </div>
 </div>
@@ -162,7 +164,7 @@ $whyChooseImage = $homeImage('abou_us.jpg');
 <p class="text-gray-600 mb-6">We can help you get started.</p>
 <div class="flex flex-col sm:flex-row gap-3">
 <a class="bg-fidelityGreen text-white px-8 py-3 rounded-full font-bold text-center hover:bg-fidelityGreenHover transition-colors" href="/register">Open an account</a>
-<a class="border-2 border-fidelityDark text-fidelityDark px-8 py-3 rounded-full font-bold text-center hover:bg-gray-100 transition-colors" href="/planning">I need guidance</a>
+<a class="border-2 border-fidelityDark text-fidelityDark px-8 py-3 rounded-full font-bold text-center hover:bg-gray-100 transition-colors" href="/investing">View plans</a>
 </div>
 </div>
 </section>
@@ -324,15 +326,30 @@ $whyChooseImage = $homeImage('abou_us.jpg');
 </section>
 <!-- END: AccountTimelineSection -->
 
+<!-- BEGIN: HomePlansSection -->
+<section class="home-section-plans py-16 lg:py-20 bg-gray-50">
+<div class="mx-auto px-4 max-w-6xl">
+<h2 class="text-4xl mb-4 text-fidelityDark text-center">Investment plans</h2>
+<p class="text-gray-600 text-center mb-10 max-w-2xl mx-auto"><?php echo !empty($_SESSION['user_id']) ? 'Compare a few of our plans here, then view the full list to start investing.' : 'Compare a few of our plans here. Sign in to view the full list and start investing.'; ?></p>
+<?php if (empty($homePlans)): ?>
+<p class="text-center text-gray-600">No investment plans available at the moment.</p>
+<?php else: ?>
+<?php render_public_plan_cards($homePlans); ?>
+<?php render_public_plans_view_all(); ?>
+<?php endif; ?>
+</div>
+</section>
+<!-- END: HomePlansSection -->
+
 <!-- BEGIN: PartnerSection -->
 <section class="home-section-partner py-16 lg:py-20">
-<div class="mx-auto flex flex-col lg:flex-row bg-white max-w-6xl overflow-hidden">
-<div class="lg:w-2/3">
-<img alt="Find a financial advisor" class="w-full h-[20rem] sm:h-[24rem] lg:h-[28rem] object-cover object-[center_25%]" src="<?php echo htmlspecialchars($partnerSectionImage); ?>">
+<div class="mx-auto flex flex-col lg:flex-row lg:items-stretch bg-white max-w-6xl overflow-hidden">
+<div class="lg:w-2/3 lg:h-[28rem]">
+<img alt="Find a financial advisor" class="w-full h-[20rem] sm:h-[24rem] lg:h-full object-cover object-[center_25%]" src="<?php echo htmlspecialchars($partnerSectionImage); ?>">
 </div>
-<div class="partner-cta-panel lg:w-1/3 bg-gray-50 p-12 flex flex-col justify-center">
-<h2 class="text-3xl mb-6">A partner to help bring your plans to life</h2>
-<p class="text-gray-600 mb-8 text-lg">Collaborate with a dedicated <?php echo htmlspecialchars($siteName); ?> advisor to build a comprehensive wealth management strategy designed to help you meet your goals and evolving needs.</p>
+<div class="partner-cta-panel lg:w-1/3 lg:h-[28rem] bg-gray-50 p-12 lg:px-10 lg:py-8 flex flex-col justify-center">
+<h2 class="text-3xl mb-6 lg:mb-4">A partner to help bring your plans to life</h2>
+<p class="text-gray-600 mb-8 lg:mb-6 text-lg">Collaborate with a dedicated <?php echo htmlspecialchars($siteName); ?> advisor to build a comprehensive wealth management strategy designed to help you meet your goals and evolving needs.</p>
 <a class="bg-fidelityGreen text-white px-8 py-3 rounded-full font-bold inline-block text-center hover:bg-fidelityGreenHover transition-colors w-max" href="/live_chat">Find an advisor</a>
 </div>
 </div>

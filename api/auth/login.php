@@ -56,8 +56,8 @@ if ($twoFactorEnabled) {
     if ($otp) {
         sendOtpEmail($email, $otp, 'login', $user['name'] ?? null);
     }
-    $redirect = trim($input['redirect'] ?? '/dashboard');
-    if ($user['role'] === 'admin') $redirect = '/dashboard/admin';
+    require_once dirname(__DIR__, 2) . '/includes/helpers.php';
+    $redirect = login_redirect_target((string) $user['role'], $input['redirect'] ?? null);
     echo json_encode([
         'success' => true,
         'data' => [
@@ -75,8 +75,8 @@ $_SESSION['user_id'] = (int) $user['id'];
 $_SESSION['email'] = $user['email'];
 $_SESSION['role'] = $user['role'];
 
-$redirect = trim($input['redirect'] ?? '/dashboard');
-if ($user['role'] === 'admin') $redirect = '/dashboard/admin';
+require_once dirname(__DIR__, 2) . '/includes/helpers.php';
+$redirect = login_redirect_target((string) $user['role'], $input['redirect'] ?? null);
 
 echo json_encode([
     'success' => true,

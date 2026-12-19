@@ -46,4 +46,19 @@ if (!move_uploaded_file($file['tmp_name'], $baseDir . '/' . $filename)) {
 }
 
 $url = '/uploads/plans/' . $filename;
+try {
+    require_once dirname(__DIR__, 2) . '/includes/plan-media.php';
+    store_plan_media_file($filename, $mime, $baseDir . '/' . $filename);
+    if ($planId > 0) {
+        $pdo = require dirname(__DIR__, 2) . '/includes/db.php';
+        $stmt = $pdo->prepare('UPDATE plans SET logo_url = ? WHERE id = ?');
+        $stmt->execute([$url, $planId]);
+    }
+} catch (Throwable $e) {
+    @unlink($baseDir . '/' . $filename);
+    http_response_code(500);
+    echo json_encode(['success' => false, 'error' => 'Upload could not be saved']);
+    exit;
+}
+
 echo json_encode(['success' => true, 'data' => ['url' => $url]]);

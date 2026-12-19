@@ -3,6 +3,8 @@
  * Investment plan types and display helpers.
  */
 
+require_once __DIR__ . '/plan-media.php';
+
 function get_plan_types(): array
 {
     return [
@@ -46,9 +48,11 @@ function plan_display_initial(string $name): string
 
 function plan_logo_markup(?string $logoUrl, string $name, string $sizeClass = 'w-10 h-10', string $textClass = 'text-sm'): string
 {
+    require_once __DIR__ . '/plan-media.php';
+    $logoUrl = resolve_plan_logo_url($logoUrl);
     $initial = htmlspecialchars(plan_display_initial($name), ENT_QUOTES, 'UTF-8');
     if (!empty($logoUrl)) {
-        return '<img src="' . htmlspecialchars($logoUrl, ENT_QUOTES, 'UTF-8') . '" alt="" class="' . htmlspecialchars($sizeClass, ENT_QUOTES, 'UTF-8') . ' rounded-full object-cover shrink-0 bg-surface-container"/>';
+        return '<img src="' . htmlspecialchars($logoUrl, ENT_QUOTES, 'UTF-8') . '" alt="' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . ' logo" class="' . htmlspecialchars($sizeClass, ENT_QUOTES, 'UTF-8') . ' rounded-full object-cover shrink-0 bg-surface-container"/>';
     }
     return '<div class="' . htmlspecialchars($sizeClass, ENT_QUOTES, 'UTF-8') . ' rounded-full bg-surface-container flex items-center justify-center text-primary-container font-bold shrink-0 ' . htmlspecialchars($textClass, ENT_QUOTES, 'UTF-8') . '">' . $initial . '</div>';
 }

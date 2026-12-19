@@ -56,9 +56,8 @@ try {
     $_SESSION['email'] = $user['email'];
     $_SESSION['role'] = $user['role'];
 
-    if ($user['role'] === 'admin') {
-        $redirect = '/dashboard/admin';
-    }
+    require_once dirname(__DIR__, 2) . '/includes/helpers.php';
+    $redirect = login_redirect_target((string) $user['role'], $redirect);
 
     echo json_encode([
         'success' => true,

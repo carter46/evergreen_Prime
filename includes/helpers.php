@@ -199,6 +199,18 @@ function get_investing_hero_image(): string {
  * - Avoids unnecessary trailing zeros (100 → "100", 100.19 → "100.19")
  * Use for all user-facing money in USD across the site.
  */
+function login_redirect_target(string $role, ?string $requested): string {
+    $fallback = $role === 'admin' ? '/dashboard/admin' : '/dashboard';
+    $requested = trim((string) $requested);
+    if ($requested === '' || $requested === '/dashboard') {
+        return $fallback;
+    }
+    if ($requested[0] !== '/' || str_starts_with($requested, '//') || preg_match('/[\r\n\\\\]/', $requested)) {
+        return $fallback;
+    }
+    return $requested;
+}
+
 function format_usd_amount($amount): string {
     $amt = (float) $amount;
     if ($amt == 0.0) return '0';

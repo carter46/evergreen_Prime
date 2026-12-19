@@ -845,6 +845,14 @@ CREATE TABLE IF NOT EXISTS site_media (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Admin-uploaded plan logos. Survives deployments that replace files in uploads/plans.
+CREATE TABLE IF NOT EXISTS plan_media (
+  filename VARCHAR(190) NOT NULL PRIMARY KEY,
+  mime VARCHAR(80) NOT NULL,
+  content LONGBLOB NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO site_settings (`key`, value) VALUES
   ('homepage_timeline_1_title', ''),
   ('homepage_timeline_1_image', ''),

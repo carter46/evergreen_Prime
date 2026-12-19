@@ -1,64 +1,15 @@
 <?php
 require_once __DIR__ . '/includes/helpers.php';
-require_once __DIR__ . '/includes/plan-types.php';
+require_once __DIR__ . '/includes/marketing-plan-preview.php';
 require_once __DIR__ . '/includes/session-bootstrap.php';
 $siteName = get_site_name();
 $isLoggedIn = !empty($_SESSION['user_id'] ?? null);
 $investCtaUrl = $isLoggedIn ? '/dashboard/user/investment-plans' : '/register';
 $pageTitle = 'Advanced Trading | ' . $siteName;
 
-$plans = [];
-$planTypes = get_plan_types();
-try {
-    $pdo = require __DIR__ . '/includes/db.php';
-    ensure_plan_schema($pdo);
-    $stmt = $pdo->query('SELECT id, name, slug, plan_type, description, logo_url, investment_risk, min_deposit, max_deposit, yield_min, yield_max, duration_days, min_duration_days, max_duration_days, min_duration_months, max_duration_months, withdrawal_days, liquidation_cost, features_json FROM plans WHERE enabled = 1 ORDER BY sort_order, id');
-    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $plans[] = [
-            'id' => (int) $row['id'],
-            'name' => $row['name'],
-            'slug' => $row['slug'],
-            'plan_type' => normalize_plan_type($row['plan_type'] ?? 'crypto'),
-            'description' => $row['description'] ?? '',
-            'logo_url' => $row['logo_url'] ?? null,
-            'investment_risk' => normalize_investment_risk($row['investment_risk'] ?? 'mid'),
-            'min_deposit' => (float) $row['min_deposit'],
-            'max_deposit' => $row['max_deposit'] !== null ? (float) $row['max_deposit'] : null,
-            'yield_min' => (float) $row['yield_min'],
-            'yield_max' => (float) $row['yield_max'],
-            'duration_days' => (int) $row['duration_days'],
-            'min_duration_days' => isset($row['min_duration_days']) && $row['min_duration_days'] !== null ? (int) $row['min_duration_days'] : (isset($row['min_duration_months']) && $row['min_duration_months'] !== null ? (int) $row['min_duration_months'] * 30 : (int) $row['duration_days']),
-            'liquidation_cost' => isset($row['liquidation_cost']) ? (float) $row['liquidation_cost'] : 0.0,
-        ];
-    }
-} catch (Throwable $e) {
-    // DB unavailable
-}
-
-$plansByType = [];
-foreach ($planTypes as $typeKey => $typeLabel) {
-    $plansByType[$typeKey] = array_values(array_filter($plans, fn ($plan) => ($plan['plan_type'] ?? 'crypto') === $typeKey));
-}
-$activePlanTypes = [];
-foreach ($planTypes as $typeKey => $typeLabel) {
-    if (!empty($plansByType[$typeKey])) {
-        $activePlanTypes[$typeKey] = $typeLabel;
-    }
-}
-$defaultPlanTab = array_key_first($activePlanTypes) ?: 'crypto';
-$showPlanTabs = count($activePlanTypes) > 1;
+$plans = load_enabled_investment_plans();
+$previewPlans = public_plan_preview($plans, 3);
 $investingHeroImage = get_investing_hero_image();
-
-$marketingRiskBadge = function (?string $risk): array {
-    $key = normalize_investment_risk($risk);
-    $label = get_investment_risk_options()[$key];
-    $classes = [
-        'high' => 'bg-red-100 text-red-700',
-        'mid' => 'bg-fidelity-green/10 text-fidelity-green',
-        'low' => 'bg-institutional-blue/10 text-institutional-blue',
-    ];
-    return ['label' => $label, 'class' => $classes[$key]];
-};
 ?>
 <!DOCTYPE html>
 <html <?php echo brand_html_attrs('light'); ?>>
@@ -112,79 +63,14 @@ $marketingRiskBadge = function (?string $risk): array {
 <h2 class="font-headline-lg text-headline-lg mb-sm text-center">What you get when investing and trading at <?php echo htmlspecialchars($siteName); ?></h2>
 <p class="font-body-md text-body-md text-on-surface-variant text-center mb-xl max-w-2xl mx-auto">Browse our investment plans and start growing your portfolio with transparent terms and competitive returns.</p>
 
-<?php if (empty($plans)): ?>
+<?php if (empty($previewPlans)): ?>
 <div class="text-center py-12 border border-surface-gray rounded-xl bg-white">
 <p class="text-on-surface-variant">No investment plans available at the moment.</p>
 <a href="<?php echo htmlspecialchars($investCtaUrl); ?>" class="inline-block mt-md bg-fidelity-green text-white px-lg py-sm rounded-lg font-label-md hover:opacity-90 transition-all">Open an account</a>
 </div>
 <?php else: ?>
-
-<?php if ($showPlanTabs): ?>
-<nav class="marketing-plan-tabs-nav mb-lg overflow-x-auto border-b border-surface-gray" aria-label="Investment plan categories">
-<div class="inline-flex gap-md min-w-full md:w-full pb-0">
-<?php foreach ($activePlanTypes as $typeKey => $typeLabel): ?>
-<button type="button" class="marketing-plan-tab shrink-0 pb-3 text-sm font-label-md text-on-surface-variant hover:text-fidelity-green transition-colors border-b-2 border-transparent whitespace-nowrap<?php echo $typeKey === $defaultPlanTab ? ' is-active' : ''; ?>" data-plan-tab="<?php echo htmlspecialchars($typeKey); ?>">
-<?php echo htmlspecialchars($typeLabel); ?>
-<span class="ml-1 text-[10px] opacity-60">(<?php echo count($plansByType[$typeKey]); ?>)</span>
-</button>
-<?php endforeach; ?>
-</div>
-</nav>
-<?php endif; ?>
-
-<?php foreach ($activePlanTypes as $typeKey => $typeLabel):
-    $typePlans = $plansByType[$typeKey];
-?>
-<div class="marketing-plan-panel mb-lg<?php echo ($typeKey === $defaultPlanTab || !$showPlanTabs) ? ' is-active' : ''; ?>" data-plan-panel="<?php echo htmlspecialchars($typeKey); ?>">
-<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-lg">
-<?php foreach ($typePlans as $plan):
-    $planDays = plan_duration_days($plan);
-    $riskBadge = $marketingRiskBadge($plan['investment_risk'] ?? 'mid');
-    $periodReturn = format_plan_period_return($plan['yield_min'] ?? 0, $planDays);
-?>
-<div class="investing-plan-card card-shadow rounded-xl bg-white p-md md:p-lg flex flex-col h-full hover-lift">
-<div class="flex items-start gap-3 mb-md">
-<?php echo plan_logo_markup($plan['logo_url'] ?? null, $plan['name'], 'w-10 h-10 shrink-0', 'text-sm'); ?>
-<div class="flex-1 min-w-0">
-<h3 class="text-base font-semibold text-on-surface leading-snug"><?php echo htmlspecialchars($plan['name']); ?></h3>
-<span class="<?php echo $riskBadge['class']; ?> inline-block mt-1.5 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider"><?php echo htmlspecialchars($riskBadge['label']); ?></span>
-<?php if (!empty($plan['description'])): ?>
-<p class="text-body-sm text-on-surface-variant mt-2 leading-relaxed"><?php echo htmlspecialchars($plan['description']); ?></p>
-<?php endif; ?>
-</div>
-</div>
-<div class="space-y-md mb-lg flex-grow">
-<div class="grid grid-cols-2 gap-md">
-<div>
-<p class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Expected Return</p>
-<p class="text-base font-bold text-fidelity-green mt-1"><?php echo htmlspecialchars($periodReturn); ?></p>
-</div>
-<div>
-<p class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Min. Investment</p>
-<p class="text-base font-bold text-on-surface mt-1">USD <?php echo format_usd_amount($plan['min_deposit']); ?></p>
-</div>
-</div>
-<div class="flex justify-between items-center text-body-sm border-t border-surface-gray pt-sm">
-<span class="text-on-surface-variant">Duration</span>
-<span class="text-on-surface font-semibold"><?php echo (int) $planDays; ?> Days</span>
-</div>
-<?php if (!empty($plan['liquidation_cost']) && (float) $plan['liquidation_cost'] > 0): ?>
-<div class="flex justify-between items-center text-body-sm">
-<span class="text-on-surface-variant">Early Exit Fee</span>
-<span class="text-amber-600 font-semibold">USD <?php echo format_usd_amount($plan['liquidation_cost']); ?></span>
-</div>
-<?php endif; ?>
-</div>
-<a href="<?php echo htmlspecialchars($investCtaUrl); ?>" class="investing-plan-cta w-full bg-fidelity-green hover:opacity-90 text-white font-label-md text-center py-sm rounded-lg transition-all flex items-center justify-center gap-xs">
-<span>Invest Now</span>
-<span class="material-symbols-outlined text-[18px]">trending_up</span>
-</a>
-</div>
-<?php endforeach; ?>
-</div>
-</div>
-<?php endforeach; ?>
-
+<?php render_public_plan_cards($previewPlans); ?>
+<?php render_public_plans_view_all(); ?>
 <?php endif; ?>
 </section>
 <!-- Education / Getting started steps -->
@@ -264,18 +150,6 @@ $marketingRiskBadge = function (?string $risk): array {
 <?php require_once __DIR__ . '/includes/marketing-footer.php'; ?>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.marketing-plan-tab').forEach(function (tab) {
-        tab.addEventListener('click', function () {
-            var type = tab.getAttribute('data-plan-tab');
-            document.querySelectorAll('.marketing-plan-tab').forEach(function (t) { t.classList.remove('is-active'); });
-            document.querySelectorAll('.marketing-plan-panel').forEach(function (p) { p.classList.remove('is-active'); });
-            tab.classList.add('is-active');
-            var panel = document.querySelector('.marketing-plan-panel[data-plan-panel="' + type + '"]');
-            if (panel) panel.classList.add('is-active');
-        });
-    });
-});
 (function () {
     var heroImg = document.querySelector('.investing-hero-img');
     if (!heroImg) return;
