@@ -328,7 +328,7 @@ $whyChooseImage = $homeImage('abou_us.jpg');
 <section class="home-section-partner py-16 lg:py-20">
 <div class="mx-auto flex flex-col lg:flex-row bg-white max-w-6xl overflow-hidden">
 <div class="lg:w-2/3">
-<img alt="Find a financial advisor" class="w-full h-auto max-h-[36rem] sm:max-h-[44rem] lg:max-h-[58rem] object-cover object-center" src="<?php echo htmlspecialchars($partnerSectionImage); ?>">
+<img alt="Find a financial advisor" class="w-full h-[20rem] sm:h-[24rem] lg:h-[28rem] object-cover object-[center_25%]" src="<?php echo htmlspecialchars($partnerSectionImage); ?>">
 </div>
 <div class="partner-cta-panel lg:w-1/3 bg-gray-50 p-12 flex flex-col justify-center">
 <h2 class="text-3xl mb-6">A partner to help bring your plans to life</h2>
@@ -416,7 +416,7 @@ $whyChooseImage = $homeImage('abou_us.jpg');
 </ul>
 </div>
 <div class="relative rounded-2xl overflow-hidden">
-<img alt="Why choose <?php echo htmlspecialchars($siteName); ?>" class="w-full h-auto max-h-[32rem] sm:max-h-[36rem] lg:max-h-[40rem] object-cover object-center" src="<?php echo htmlspecialchars($whyChooseImage); ?>">
+<img alt="Why choose <?php echo htmlspecialchars($siteName); ?>" class="w-full h-[16rem] sm:h-[18rem] lg:h-[22rem] object-cover object-center" src="<?php echo htmlspecialchars($whyChooseImage); ?>">
 </div>
 </div>
 </section>
