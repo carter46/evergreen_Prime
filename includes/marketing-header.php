@@ -70,8 +70,7 @@ $mobileNavClass = function ($page) use ($current) {
 <a class="bg-fidelityGreen text-white px-4 py-1 rounded-full font-bold hover:bg-fidelityGreenHover" href="/dashboard">Dashboard</a>
 <a class="hidden lg:inline border border-fidelityGreen text-fidelityGreen px-4 py-1 rounded-full font-bold hover:bg-gray-50" href="/logout">Log out</a>
 <?php else: ?>
-<a class="bg-fidelityGreen text-white px-4 py-1 rounded-full font-bold hover:bg-fidelityGreenHover" href="/register">Open an account</a>
-<a class="hidden lg:inline border border-fidelityGreen text-fidelityGreen px-4 py-1 rounded-full font-bold hover:bg-gray-50" href="/login">Log in</a>
+<a class="bg-fidelityGreen text-white px-4 py-1 rounded-full font-bold hover:bg-fidelityGreenHover" href="/login">Log in</a>
 <?php endif; ?>
 </div>
 </div>
@@ -118,7 +117,11 @@ $mobileNavClass = function ($page) use ($current) {
 <div id="marketing-sidebar-overlay" class="fixed inset-0 bg-black/50 z-[60] lg:hidden hidden" aria-hidden="true"></div>
 <aside id="marketing-sidebar" class="fixed inset-y-0 left-0 w-[min(100%,300px)] bg-white shadow-xl z-[70] flex flex-col transform -translate-x-full transition-transform duration-200 ease-out lg:hidden" aria-hidden="true">
 <div class="flex items-center justify-between px-4 h-14 border-b border-gray-100">
+<?php if (!empty($siteLogo)): ?>
+<img alt="<?php echo htmlspecialchars($siteName); ?>" class="h-8 max-w-[160px] object-contain" src="<?php echo htmlspecialchars($siteLogo); ?>">
+<?php else: ?>
 <span class="text-fidelityGreen font-bold text-lg"><?php echo htmlspecialchars($siteName); ?></span>
+<?php endif; ?>
 <button type="button" id="marketing-sidebar-close" class="w-10 h-10 flex items-center justify-center rounded-lg text-fidelityDark hover:bg-gray-100 transition-colors" aria-label="Close menu">
 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
 </button>

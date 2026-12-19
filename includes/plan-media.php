@@ -14,7 +14,15 @@ function plan_media_safe_filename(string $filename): bool {
 
 function plan_media_filename_from_url(?string $logoUrl): ?string {
     $logoUrl = trim((string) $logoUrl);
-    if (!preg_match('#^/uploads/plans/([A-Za-z0-9._-]+)$#', $logoUrl, $m)) {
+    if ($logoUrl === '') {
+        return null;
+    }
+    $path = parse_url($logoUrl, PHP_URL_PATH);
+    if (!is_string($path) || $path === '') {
+        $path = $logoUrl;
+    }
+    $path = str_replace('\\', '/', $path);
+    if (!preg_match('#(?:^|/)uploads/plans/([A-Za-z0-9._-]+)$#', $path, $m)) {
         return null;
     }
     return $m[1];

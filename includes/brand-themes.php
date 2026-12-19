@@ -328,7 +328,7 @@ function output_brand_theme_css(): void
         echo $m.' .text-gray-600,'.$m.' .text-gray-500,'.$m.' .text-gray-400,'.$m.' .text-slate-500,'.$m.' .text-text-secondary,'.$m.' .text-on-surface-variant,'.$m.' .text-fidelityGray{color:var(--brand-on-surface-variant)!important;}'."\n";
         echo $m.' .text-primary,'.$m.' .text-primary-container,'.$m.' .text-fidelityGreen,'.$m.' .text-fidelity-green,'.$m.' .text-surface-tint{color:var(--brand-accent)!important;}'."\n";
         echo $m.' .material-symbols-outlined,'.$m.' .material-icons{color:var(--brand-accent);}'."\n";
-        echo $m.' .rounded-full:has(> .material-symbols-outlined),'.$m.' .rounded-lg:has(> .material-symbols-outlined){background:rgba(255,255,255,0.12)!important;border:1px solid rgba(255,255,255,0.16);}'."\n";
+        echo $m.' .rounded-full:has(> .material-symbols-outlined):not(a):not(button),'.$m.' .rounded-lg:has(> .material-symbols-outlined):not(a):not(button){background:rgba(255,255,255,0.12)!important;border:1px solid rgba(255,255,255,0.16);}'."\n";
         echo $m.' .rounded-full:has(> .material-symbols-outlined) .material-symbols-outlined{color:#ffffff!important;}'."\n";
         echo $c.' #main-navigation .material-symbols-outlined{color:#ffffff!important;}'."\n";
         // CTAs + nav
@@ -363,10 +363,10 @@ function output_brand_theme_css(): void
         echo $c.' .investing-plan-card .bg-red-100,'.$c.' .investing-plan-card .bg-fidelity-green\\/10,'.$c.' .investing-plan-card .bg-institutional-blue\\/10{background:rgba(255,255,255,0.16)!important;}'."\n";
         echo $c.' .investing-plan-card .text-red-700,'.$c.' .investing-plan-card .text-institutional-blue,'.$c.' .investing-plan-card .text-amber-600{color:#ffffff!important;}'."\n";
         echo $c.' .investing-plan-card .material-symbols-outlined{color:#ffffff!important;}'."\n";
-        echo $c.' .fidelity-subpage .investing-plan-card a.investing-plan-cta.bg-fidelity-green,'.$c.' .investing-plan-card a.investing-plan-cta{background:#ffffff!important;color:#8B1E2B!important;box-shadow:none;border:0!important;}'."\n";
-        echo $c.' .fidelity-subpage .investing-plan-card a.investing-plan-cta span,'.$c.' .investing-plan-card a.investing-plan-cta span,'.$c.' .fidelity-subpage .investing-plan-card a.investing-plan-cta .material-symbols-outlined,'.$c.' .investing-plan-card a.investing-plan-cta .material-symbols-outlined{color:#8B1E2B!important;}'."\n";
+        echo $c.' .fidelity-homepage .investing-plan-card a.investing-plan-cta.bg-fidelity-green,'.$c.' .fidelity-subpage .investing-plan-card a.investing-plan-cta.bg-fidelity-green,'.$c.' .investing-plan-card a.investing-plan-cta,'.$c.' .investing-plan-card a.investing-plan-cta.bg-fidelity-green{background:#ffffff!important;background-color:#ffffff!important;background-image:none!important;color:#8B1E2B!important;box-shadow:none!important;border:0!important;}'."\n";
+        echo $c.' .fidelity-homepage .investing-plan-card a.investing-plan-cta span,'.$c.' .fidelity-subpage .investing-plan-card a.investing-plan-cta span,'.$c.' .investing-plan-card a.investing-plan-cta span,'.$c.' .investing-plan-card a.investing-plan-cta .material-symbols-outlined,'.$c.' .investing-plan-card a.investing-plan-cta svg{color:#8B1E2B!important;}'."\n";
         echo $c.' .investing-plan-card .w-10.h-10.rounded-full{background:rgba(255,255,255,0.18)!important;color:#ffffff!important;}'."\n";
-        echo $c.' .fidelity-subpage .investing-plan-card a.investing-plan-cta:hover,'.$c.' .investing-plan-card a.investing-plan-cta:hover{background:rgba(255,255,255,0.92)!important;filter:none;}'."\n";
+        echo $c.' .fidelity-homepage .investing-plan-card a.investing-plan-cta:hover,'.$c.' .fidelity-subpage .investing-plan-card a.investing-plan-cta:hover,'.$c.' .investing-plan-card a.investing-plan-cta:hover,'.$c.' .investing-plan-card a.investing-plan-cta.bg-fidelity-green:hover{background:#ffffff!important;background-color:#f7f7f7!important;background-image:none!important;filter:none!important;}'."\n";
 
         // Homepage rhythm: timeline stays a light pocket; later blocks are their own bands
         echo $c.' .fidelity-homepage #account-selector.brand-light{background:#ffffff!important;}'."\n";

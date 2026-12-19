@@ -195,9 +195,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $description = trim($input['description'] ?? '') ?: null;
     $planType = normalize_plan_type($input['plan_type'] ?? 'crypto');
     $investmentRisk = normalize_investment_risk($input['investment_risk'] ?? 'mid');
-    $logoUrl = trim($input['logo_url'] ?? '');
+    $logoProvided = array_key_exists('logo_url', $input);
+    $logoUrl = trim((string) ($input['logo_url'] ?? ''));
     if ($logoUrl === '') {
         $logoUrl = null;
+    }
+    // A plan edit that omits logo_url must keep the stored logo. An explicit empty value still clears it.
+    if ($id > 0 && !$logoProvided) {
+        $existingLogoStmt = $pdo->prepare('SELECT logo_url FROM plans WHERE id = ?');
+        $existingLogoStmt->execute([$id]);
+        $existingLogo = $existingLogoStmt->fetchColumn();
+        $logoUrl = is_string($existingLogo) && trim($existingLogo) !== '' ? trim($existingLogo) : null;
     }
     $allowedIcons = ['trending_up', 'rocket_launch', 'diamond', 'currency_bitcoin', 'token'];
     if (array_key_exists('icon', $input)) {
