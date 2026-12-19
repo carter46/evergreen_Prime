@@ -70,7 +70,8 @@ function render_public_plan_cards(array $plans): void {
     foreach ($plans as $plan) {
         $planDays = plan_duration_days($plan);
         $riskBadge = marketing_plan_risk_badge($plan['investment_risk'] ?? 'mid');
-        $periodReturn = format_plan_period_return($plan['yield_min'] ?? 0, $planDays);
+        $dailyRoi = format_plan_daily_roi($plan);
+        $expectedReturn = format_plan_expected_return($plan, $planDays);
         echo '<div class="investing-plan-card card-shadow rounded-xl bg-white p-md md:p-lg flex flex-col h-full hover-lift">';
         echo '<div class="flex items-start gap-3 mb-md">';
         echo plan_logo_markup($plan['logo_url'] ?? null, $plan['name'], 'w-10 h-10 shrink-0', 'text-sm');
@@ -82,10 +83,14 @@ function render_public_plan_cards(array $plans): void {
         }
         echo '</div></div>';
         echo '<div class="space-y-md mb-lg flex-grow"><div class="grid grid-cols-2 gap-md">';
+        echo '<div><p class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Daily ROI</p>';
+        echo '<p class="text-base font-bold text-fidelity-green mt-1">' . htmlspecialchars($dailyRoi) . '</p></div>';
         echo '<div><p class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Expected Return</p>';
-        echo '<p class="text-base font-bold text-fidelity-green mt-1">' . htmlspecialchars($periodReturn) . '</p></div>';
+        echo '<p class="text-base font-bold text-fidelity-green mt-1">' . htmlspecialchars($expectedReturn) . '</p></div>';
         echo '<div><p class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Min. Investment</p>';
-        echo '<p class="text-base font-bold text-on-surface mt-1">USD ' . format_usd_amount($plan['min_deposit']) . '</p></div>';
+        echo '<p class="text-base font-bold text-on-surface mt-1">' . htmlspecialchars(format_plan_investment_amount($plan['min_deposit'] ?? 0)) . '</p></div>';
+        echo '<div><p class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Max. Investment</p>';
+        echo '<p class="text-base font-bold text-on-surface mt-1">' . htmlspecialchars(format_plan_investment_amount($plan['max_deposit'] ?? null, true)) . '</p></div>';
         echo '</div>';
         echo '<div class="flex justify-between items-center text-body-sm border-t border-surface-gray pt-sm">';
         echo '<span class="text-on-surface-variant">Duration</span>';

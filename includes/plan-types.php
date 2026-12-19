@@ -96,6 +96,51 @@ function format_plan_period_return(float $dailyYieldPercent, int $durationDays):
     return number_format($totalPercent, 2) . '%';
 }
 
+/** @return array{0: float, 1: float} */
+function plan_daily_roi_bounds(array $plan): array
+{
+    $min = (float) ($plan['yield_min'] ?? 0);
+    $max = isset($plan['yield_max']) && $plan['yield_max'] !== null && $plan['yield_max'] !== ''
+        ? (float) $plan['yield_max']
+        : $min;
+    if ($max < $min) {
+        return [$max, $min];
+    }
+    return [$min, $max];
+}
+
+function format_plan_daily_roi(array $plan): string
+{
+    [$min, $max] = plan_daily_roi_bounds($plan);
+    if (($max - $min) > 0.0001) {
+        return number_format($min, 2) . '% – ' . number_format($max, 2) . '%';
+    }
+    return number_format($min, 2) . '%';
+}
+
+function format_plan_expected_return(array $plan, int $durationDays): string
+{
+    [$min, $max] = plan_daily_roi_bounds($plan);
+    if ($durationDays < 1) {
+        $durationDays = 1;
+    }
+    if (($max - $min) > 0.0001) {
+        return number_format($min * $durationDays, 2) . '% – ' . number_format($max * $durationDays, 2) . '%';
+    }
+    return format_plan_period_return($min, $durationDays);
+}
+
+function format_plan_investment_amount($amount, bool $allowOpenEnded = false): string
+{
+    if (!function_exists('format_usd_amount')) {
+        require_once __DIR__ . '/helpers.php';
+    }
+    if ($amount === null || $amount === '' || (float) $amount <= 0) {
+        return $allowOpenEnded ? 'No maximum' : 'USD 0';
+    }
+    return 'USD ' . format_usd_amount($amount);
+}
+
 function get_investment_risk_options(): array
 {
     return [

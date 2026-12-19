@@ -136,7 +136,8 @@ Select a plan below to invest from your wallet balance.
 <?php foreach ($typePlans as $plan):
     $planDays = plan_duration_days($plan);
     $riskBadge = plan_investment_risk_badge($plan['investment_risk'] ?? 'mid');
-    $periodReturn = format_plan_period_return($plan['yield_min'] ?? 0, $planDays);
+    $dailyRoi = format_plan_daily_roi($plan);
+    $expectedReturn = format_plan_expected_return($plan, $planDays);
 ?>
 <div class="plan-asset-card asset-card bg-surface-container-lowest border border-surface-gray rounded-xl p-md flex flex-col h-full">
 <div class="flex justify-between items-start gap-3 mb-4">
@@ -152,12 +153,20 @@ Select a plan below to invest from your wallet balance.
 <div class="space-y-4 mb-6 flex-grow">
 <div class="grid grid-cols-2 gap-4">
 <div>
-<p class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Return over term</p>
-<p class="font-headline-md text-primary mt-1"><?php echo htmlspecialchars($periodReturn); ?></p>
+<p class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Daily ROI</p>
+<p class="font-headline-md text-primary mt-1"><?php echo htmlspecialchars($dailyRoi); ?></p>
+</div>
+<div>
+<p class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Expected Return</p>
+<p class="font-headline-md text-primary mt-1"><?php echo htmlspecialchars($expectedReturn); ?></p>
 </div>
 <div>
 <p class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Min. Investment</p>
-<p class="text-base font-bold text-text-primary mt-1">USD <?php echo format_usd_amount($plan['min_deposit']); ?></p>
+<p class="text-base font-bold text-text-primary mt-1"><?php echo htmlspecialchars(format_plan_investment_amount($plan['min_deposit'] ?? 0)); ?></p>
+</div>
+<div>
+<p class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Max. Investment</p>
+<p class="text-base font-bold text-text-primary mt-1"><?php echo htmlspecialchars(format_plan_investment_amount($plan['max_deposit'] ?? null, true)); ?></p>
 </div>
 </div>
 <div class="flex justify-between text-body-sm border-t border-surface-gray pt-sm">

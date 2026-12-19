@@ -38,7 +38,8 @@ foreach ($rows as $r) {
         'duration_days' => (int) $r['duration_days'],
         'min_duration_days' => isset($r['min_duration_days']) && $r['min_duration_days'] !== null ? (int) $r['min_duration_days'] : (int) $r['duration_days'],
         'max_duration_days' => isset($r['min_duration_days']) && $r['min_duration_days'] !== null ? (int) $r['min_duration_days'] : (int) $r['duration_days'],
-        'expected_return' => format_plan_period_return((float) $r['yield_min'], isset($r['min_duration_days']) && $r['min_duration_days'] !== null ? (int) $r['min_duration_days'] : (int) $r['duration_days']),
+        'daily_roi' => format_plan_daily_roi($r),
+        'expected_return' => format_plan_expected_return($r, isset($r['min_duration_days']) && $r['min_duration_days'] !== null ? (int) $r['min_duration_days'] : (int) $r['duration_days']),
         'withdrawal_days' => (int) $r['withdrawal_days'],
         'features' => $r['features_json'] ? json_decode($r['features_json'], true) : [],
     ];
